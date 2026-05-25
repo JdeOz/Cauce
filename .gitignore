@@ -1,0 +1,46 @@
+# Gradle
+.gradle
+/build
+**/build/
+/captures
+.externalNativeBuild
+.cxx
+
+# Android
+/local.properties
+local.properties
+*.apk
+*.aab
+
+# Signing / secrets
+*.jks
+*.keystore
+keystore.properties
+google-services.json
+release.properties
+
+# IDE
+*.iml
+.DS_Store
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+/.idea/deploymentTargetSelector.xml
+/.idea/deploymentTargetDropDown.xml
+/.idea/inspectionProfiles/
+/.idea/misc.xml
+/.idea/gradle.xml
+
+# OS
+Thumbs.db
+desktop.ini
+
+# Claude Code
+.claude/settings.local.json
+.claude/cache/
+
+# Logs
+*.log
