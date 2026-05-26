@@ -11,10 +11,11 @@ android {
     compileSdk = 36
     defaultConfig {
         applicationId = "com.tioben08.cue"
-        minSdk = 31
+        minSdk = 34
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
+        testInstrumentationRunner = "com.tioben08.cue.HiltTestRunner"
     }
 
     buildTypes {
@@ -96,4 +97,8 @@ dependencies {
   implementation(libs.androidx.room.runtime)
   implementation(libs.androidx.room.ktx)
   ksp(libs.androidx.room.compiler)
+
+  // Hilt testing (instrumented tests con @HiltAndroidTest)
+  androidTestImplementation(libs.hilt.android.testing)
+  kspAndroidTest(libs.hilt.compiler)
 }

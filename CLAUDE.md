@@ -20,7 +20,7 @@ Dispositivo target principal: **POCO F5 (HyperOS)**.
 | Navigation | androidx.navigation3 1.1.0 |
 | Java toolchain | 17 |
 | `compileSdk` / `targetSdk` | 36 (Android 16) |
-| `minSdk` | 31 (Android 12) |
+| `minSdk` | 34 (Android 14) — bumped 31→34 en ADR-013 |
 | Package | `com.tioben08.cue` |
 
 Dependencias añadidas tras el scaffold base: **Hilt, Room, Coroutines/Flow, KSP** (pendiente cablear).
@@ -114,11 +114,25 @@ Este proyecto usa **GitHub Spec Kit** para feature work. Slash commands disponib
 
 - `/speckit-constitution` — principios no negociables (ya escrito en `.specify/memory/constitution.md`)
 - `/speckit-specify` — describir feature
+- `/speckit-clarify` — preguntas para reducir ambigüedad (opcional, recomendado)
 - `/speckit-plan` — plan técnico
 - `/speckit-tasks` — descomposición en tareas
+- `/speckit-analyze` — verificación de coherencia spec/plan/tasks (opcional)
 - `/speckit-implement` — ejecutar
 
 El bootstrap inicial NO va por SDD (es infraestructura). Las features (alarma core, recordatorios, etc.) SÍ.
+
+### Modo SDD guiado
+
+Comportamiento por defecto cuando el usuario describa una feature, cambio no trivial, o nuevo requisito:
+
+1. Proponer el comando `/speckit-*` correspondiente y los datos de entrada interpretados.
+2. Confirmar con el usuario antes de lanzarlo.
+3. Tras ejecutar, mostrar el artefacto generado y proponer el siguiente paso.
+4. **El usuario nunca tiene que recordar los comandos `/speckit-*`** — yo orquesto.
+5. Una feature por flujo completo. No mezclar features en paralelo en el mismo flow.
+
+El usuario puede saltarse fases explícitamente ("salta clarify, dale plan") y obedezco. Default = guiado. Override = explícito tuyo.
 
 ## Skills oficiales de Google instaladas
 
@@ -149,6 +163,5 @@ Rename-Item "$env:USERPROFILE\.claude\projects\C--Users-jdoba-Documents-Proyecto
 - `@.specify/memory/constitution.md` — constitution del proyecto (Spec Kit)
 
 <!-- SPECKIT START -->
-For additional context about technologies to be used, project structure,
-shell commands, and other important information, read the current plan
+Active plan: `@specs/001-alarm-ring-spike/plan.md`
 <!-- SPECKIT END -->
