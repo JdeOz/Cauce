@@ -19,19 +19,22 @@ class CueApplication : Application() {
 
         val channel = NotificationChannel(
             CHANNEL_ALARM_RING,
-            "Alarmas",
-            NotificationManager.IMPORTANCE_HIGH,
+            "Alarma activa",
+            NotificationManager.IMPORTANCE_LOW,
         ).apply {
-            description = "Notificación de alarma activa de Cue"
+            description = "Notificación silenciosa requerida por el sistema mientras la alarma está sonando. El sonido y la pantalla full-screen los maneja la app aparte."
             setSound(null, null)
             setBypassDnd(false)
-            enableLights(true)
+            enableLights(false)
             enableVibration(false)
         }
         nm.createNotificationChannel(channel)
     }
 
     companion object {
-        const val CHANNEL_ALARM_RING = "alarm_ring"
+        // ID v2 con IMPORTANCE_LOW. El canal v1 ("alarm_ring") queda en limbo si quedó creado
+        // en instalaciones previas, pero la app ya no lo usa. El usuario puede desactivarlo
+        // manualmente desde Ajustes si quiere — o simplemente desinstala/reinstala.
+        const val CHANNEL_ALARM_RING = "alarm_ring_v2"
     }
 }

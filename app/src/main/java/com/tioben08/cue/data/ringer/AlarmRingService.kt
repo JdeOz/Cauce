@@ -109,14 +109,13 @@ class AlarmRingService : Service() {
         return NotificationCompat.Builder(this, CueApplication.CHANNEL_ALARM_RING)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentTitle(label)
-            .setContentText("Toca para volver a la alarma")
+            .setContentText("Sonando")
             .setCategory(NotificationCompat.CATEGORY_ALARM)
-            .setPriority(NotificationCompat.PRIORITY_MAX)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSound(null)
-            .setFullScreenIntent(openActivityPi, true)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setContentIntent(openActivityPi)
             .build()
     }
 

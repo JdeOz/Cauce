@@ -78,6 +78,9 @@ Como usuario que abre la app por primera vez (o que la abre después de haber re
 - **FR-014**: La pantalla de alarma MUST mostrar visiblemente al menos: hora actual del sistema, el label estático "Alarma de prueba", y un botón claramente etiquetado "Aceptar".
 - **FR-015**: Al presionar "Aceptar", el sistema MUST detener el sonido en menos de 500 ms, detener la vibración, cerrar la pantalla de alarma, y restaurar el estado del teléfono inmediatamente anterior al disparo (lock screen, app previa, o pantalla apagada).
 - **FR-016**: Mientras una alarma de prueba esté activa, presionar nuevamente "Disparar alarma de prueba" desde cualquier acceso MUST descartarse silenciosamente sin duplicar el sonido ni lanzar una segunda pantalla de alarma.
+- **FR-017**: Mientras la pantalla de alarma esté visible, presionar el botón "atrás" del sistema MUST NO cerrarla. La única vía de salida válida es el botón "Aceptar" del DismissComposable. (Comportamiento "no-escape" — ver ADR-011.)
+- **FR-018**: Si el usuario manda la pantalla de alarma a background (gesto home, recents, otra app, lock manual, etc.) mientras la alarma sigue activa, el sistema MUST traerla de vuelta al primer plano automáticamente. Único modo de salir: tap "Aceptar".
+- **FR-019**: Para facilitar pruebas del escenario "pantalla apagada / lock screen" sin herramientas externas, el botón de disparo MUST iniciar la alarma tras un countdown breve (por defecto 5 segundos) durante el cual el usuario puede cancelar o bloquear la pantalla. La cancelación retorna al estado anterior sin disparar la alarma. Esta es funcionalidad de spike — la feature de scheduling real (a una hora futura) no usa este mecanismo.
 
 ### Key Entities
 

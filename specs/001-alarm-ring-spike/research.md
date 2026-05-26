@@ -84,6 +84,8 @@ context.startActivity(intent, bundle)
 
 **Rationale**: ADR-005. Desde Android 15, el privilegio del creador del PendingIntent no se hereda automáticamente. El opt-in explícito vía `ActivityOptions` es la forma documentada de declarar la intención. En versiones anteriores el método se ignora silenciosamente (compatibilidad hacia atrás), así que no necesitamos guard `Build.VERSION`.
 
+**Actualización 2026-05-26**: este research describía además aplicar el bundle BAL al **crear** PendingIntents para `setFullScreenIntent` y similares. **Eso resultó incorrecto en Android 15+** — lanza `IllegalArgumentException` al crear el PendingIntent. El BAL opt-in solo se aplica al ejecutar (`startActivity(intent, options)` directo del Service, que es lo que ya hace `AlarmRingService.handleRing`). Para los PendingIntents de notificación, se eliminó el bundle BAL y se eliminó el `setFullScreenIntent` (ver ADR-005 § Actualización 2026-05-26 y ADR-011).
+
 **Alternatives consideradas**:
 - Confiar en BAL implícito heredado del FGS — Android 15+ ya no lo concede automáticamente.
 - Lanzar la Activity desde el `BroadcastReceiver` directamente (saltándose el service) — viola separación de responsabilidades; el receiver debe retornar rápido y delegar al service.
