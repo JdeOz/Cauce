@@ -2,8 +2,9 @@ package com.tioben08.cue.presentation.permissions
 
 import android.content.Intent
 import androidx.lifecycle.ViewModel
-import com.tioben08.cue.data.permissions.HyperOsPermissionsAck
 import com.tioben08.cue.data.permissions.HyperOsPermissionsChecker
+import com.tioben08.cue.data.permissions.PermissionDeepLinkResolver
+import com.tioben08.cue.domain.permissions.HyperOsPermissionsAck
 import com.tioben08.cue.domain.permissions.HyperOsPermissionsState
 import com.tioben08.cue.domain.permissions.MissingPermission
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -16,6 +17,7 @@ import kotlinx.coroutines.flow.asStateFlow
 class HyperOsPermissionsViewModel @Inject constructor(
     private val checker: HyperOsPermissionsChecker,
     private val ack: HyperOsPermissionsAck,
+    private val deepLinkResolver: PermissionDeepLinkResolver,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(checker.check())
@@ -31,5 +33,5 @@ class HyperOsPermissionsViewModel @Inject constructor(
         refresh()
     }
 
-    fun deepLinkFor(perm: MissingPermission): Intent = checker.deepLinkFor(perm)
+    fun deepLinkFor(perm: MissingPermission): Intent = deepLinkResolver.resolveFor(perm)
 }

@@ -101,6 +101,7 @@ No aplica para este spike — no hay entidades persistentes ni serializables. El
 ## Assumptions
 
 - El dispositivo de prueba primario es un POCO F5 con HyperOS, considerado el caso peor para background work en Android. El comportamiento en otros OEMs queda fuera del scope explícito del spike pero se asume que funcionará igual o mejor.
+- `minSdk` quedó en API 34 (Android 14) tras el bump documentado en ADR-013. La app no soporta Android 12/13 — esa compatibilidad fue descartada por uso de APIs nativas de Android 14 que no tienen fallback razonable.
 - El usuario instala la app desde el APK debug generado por el proyecto, no desde Play Store. La verificación de permisos no depende de auto-grants de Play Store.
 - El tono de alarma usado es el "por defecto del sistema" (`RingtoneManager.getDefaultUri(TYPE_ALARM)`); la selección de tono custom queda fuera del spike.
 - La verificación de los criterios de éxito es manual — el spike no contempla tests automatizados para el comportamiento sobre lock screen ni para audio (no son testeables fielmente con instrumentación).

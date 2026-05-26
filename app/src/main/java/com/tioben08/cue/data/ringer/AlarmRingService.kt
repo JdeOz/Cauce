@@ -56,7 +56,7 @@ class AlarmRingService : Service() {
         wakeLock = powerManager.newWakeLock(
             PowerManager.PARTIAL_WAKE_LOCK,
             WAKE_LOCK_TAG,
-        ).apply { acquire() }
+        ).apply { acquire(WAKE_LOCK_TIMEOUT_MS) }
 
         alarmRinger.start()
 
@@ -126,5 +126,13 @@ class AlarmRingService : Service() {
         private const val NOTIF_ID = 1001
         private const val NOTIF_REQUEST_CODE = 1
         private const val WAKE_LOCK_TAG = "Cue:AlarmRing"
+
+        /**
+         * Timeout máximo del WakeLock — protección de seguridad para que un bug en
+         * el cleanup no deje el lock pegado consumiendo batería. 30 minutos es
+         * generoso para alarmas reales (el usuario casi siempre la apaga antes);
+         * más allá de eso, el cleanup defensivo del sistema toma sobre.
+         */
+        private const val WAKE_LOCK_TIMEOUT_MS: Long = 30 * 60 * 1000L
     }
 }

@@ -25,6 +25,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.tioben08.cue.domain.permissions.HyperOsPermissionsState
 import com.tioben08.cue.domain.permissions.MissingPermission
 
 @Composable
@@ -46,6 +47,27 @@ fun HyperOsPermissionsScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+    HyperOsPermissionsContent(
+        state = state,
+        onGrantClick = { perm ->
+            runCatching { context.startActivity(viewModel.deepLinkFor(perm)) }
+        },
+        onAcknowledgeClick = { perm -> viewModel.acknowledgeUnverifiable(perm) },
+        modifier = modifier,
+    )
+}
+
+/**
+ * Composable puro testable: recibe estado + callbacks, sin ViewModel ni Context.
+ * Útil para `createComposeRule()` tests sin Hilt instrumentation.
+ */
+@Composable
+internal fun HyperOsPermissionsContent(
+    state: HyperOsPermissionsState,
+    onGrantClick: (MissingPermission) -> Unit,
+    onAcknowledgeClick: (MissingPermission) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val missing = state.missingForOnboarding()
 
     LazyColumn(
@@ -72,10 +94,8 @@ fun HyperOsPermissionsScreen(
         items(items = missing, key = { it.name }) { perm ->
             PermissionItem(
                 permission = perm,
-                onGrantClick = {
-                    runCatching { context.startActivity(viewModel.deepLinkFor(perm)) }
-                },
-                onAcknowledgeClick = { viewModel.acknowledgeUnverifiable(perm) },
+                onGrantClick = { onGrantClick(perm) },
+                onAcknowledgeClick = { onAcknowledgeClick(perm) },
             )
         }
     }

@@ -20,7 +20,7 @@ Dispositivo target principal: **POCO F5 (HyperOS)**.
 | Navigation | androidx.navigation3 1.1.0 |
 | Java toolchain | 17 |
 | `compileSdk` / `targetSdk` | 36 (Android 16) |
-| `minSdk` | 31 (Android 12) |
+| `minSdk` | 34 (Android 14) — bumped 31→34 en ADR-013 |
 | Package | `com.tioben08.cue` |
 
 Dependencias añadidas tras el scaffold base: **Hilt, Room, Coroutines/Flow, KSP** (pendiente cablear).

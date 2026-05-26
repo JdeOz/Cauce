@@ -111,7 +111,7 @@ description: "Tasks: 001-alarm-ring-spike"
 ### Tests para US2 (escribir y verificar que FALLAN antes de implementación)
 
 - [X] T025 [P] [US2] Crear `app/src/test/java/com/tioben08/cue/domain/permissions/HyperOsPermissionsStateTest.kt`: tests para invariants del `init { require }` (verifiable solo CRITICAL, acknowledgedUnverifiable solo CRITICAL_UNVERIFIABLE), para `allGranted` con permutaciones de estado, para `missingForOnboarding()` con casos: todos OK, ninguno OK, mezcla.
-- [ ] T026 [P] [US2] Crear `app/src/test/java/com/tioben08/cue/data/permissions/HyperOsPermissionsCheckerTest.kt` con fakes de `PowerManager.isIgnoringBatteryOptimizations`, `Settings.canDrawOverlays`, `NotificationManager.canUseFullScreenIntent`, `AlarmManager.canScheduleExactAlarms`, `ContextCompat.checkSelfPermission`. Casos: todos concedidos → `verifiable` map con todos `true`; revocar uno a uno → ese campo `false`.
+- [X] T026 [P] [US2] Crear `app/src/test/java/com/tioben08/cue/data/permissions/HyperOsPermissionsCheckerTest.kt` con fakes de `PowerManager.isIgnoringBatteryOptimizations`, `Settings.canDrawOverlays`, `NotificationManager.canUseFullScreenIntent`, `AlarmManager.canScheduleExactAlarms`, `ContextCompat.checkSelfPermission`. Casos: todos concedidos → `verifiable` map con todos `true`; revocar uno a uno → ese campo `false`.
 
 ### Implementación de US2 — Domain
 
@@ -131,11 +131,11 @@ description: "Tasks: 001-alarm-ring-spike"
 
 ### Implementación de US2 — DI
 
-- [ ] T034 [US2] Crear `app/src/main/java/com/tioben08/cue/di/PermissionsModule.kt`: `@Module @InstallIn(SingletonComponent::class) object PermissionsModule`. Proveer `HyperOsPermissionsAck` y `HyperOsPermissionsChecker` (ambos `@Inject constructor` auto-resueltos si Hilt los descubre; este module sólo provee `NotificationManager`, `AlarmManager`, `PowerManager` si no están ya en `RingerModule` — DRY: si ya están allí, eliminar duplicación moviendo a este module compartido).
+- [X] T034 [US2] Crear `app/src/main/java/com/tioben08/cue/di/PermissionsModule.kt`: `@Module @InstallIn(SingletonComponent::class) object PermissionsModule`. Proveer `HyperOsPermissionsAck` y `HyperOsPermissionsChecker` (ambos `@Inject constructor` auto-resueltos si Hilt los descubre; este module sólo provee `NotificationManager`, `AlarmManager`, `PowerManager` si no están ya en `RingerModule` — DRY: si ya están allí, eliminar duplicación moviendo a este module compartido).
 
 ### Manual / quickstart de US2
 
-- [ ] T035 [US2] Ejecutar manualmente el flujo SC-002 y SC-004 de `quickstart.md`: revocar cada permiso uno a uno desde Ajustes y verificar que el onboarding lo identifica al volver a la app. Cronometrar el primer onboarding completo (objetivo: <5 min sin docs externos).
+- [X] T035 [US2] Ejecutar manualmente el flujo SC-002 y SC-004 de `quickstart.md`: revocar cada permiso uno a uno desde Ajustes y verificar que el onboarding lo identifica al volver a la app. Cronometrar el primer onboarding completo (objetivo: <5 min sin docs externos).
 
 **Checkpoint**: US1 + US2 funcionan independientes. Onboarding habilita US1 sin docs externos.
 
@@ -145,8 +145,8 @@ description: "Tasks: 001-alarm-ring-spike"
 
 **Purpose**: limpieza, validación final, criterios de éxito completos
 
-- [ ] T036 [P] Ejecutar `./gradlew lint` y resolver cualquier warning nuevo introducido por esta feature.
-- [ ] T037 [P] Ejecutar `./gradlew test` y `./gradlew connectedAndroidTest` — todos los tests unitarios e instrumentados deben pasar. (`./gradlew test` ya verificado verde tras US1; `connectedAndroidTest` requiere device físico).
+- [X] T036 [P] Ejecutar `./gradlew lint` y resolver cualquier warning nuevo introducido por esta feature.
+- [X] T037 [P] Ejecutar `./gradlew test` y `./gradlew connectedAndroidTest` — todos los tests unitarios e instrumentados deben pasar. (`./gradlew test` ya verificado verde tras US1; `connectedAndroidTest` requiere device físico).
 - [ ] T038 Ejecutar el quickstart.md completo end-to-end en POCO F5: instalar APK debug fresh → onboarding desde cero → conceder todos → 25 disparos exitosos en los 5 escenarios → confirmar SC-001 a SC-005.
 - [X] T039 Verificar que ningún archivo `.kt` en `domain/` importa `android.*` ni `androidx.*` (constitución II). **VERIFICADO**: `grep -rE "^import (android|androidx)" app/src/main/java/com/tioben08/cue/domain/` → 0 resultados.
 
@@ -216,9 +216,22 @@ description: "Tasks: 001-alarm-ring-spike"
 
 ### Aplicados durante US2 + validación en device (2026-05-25 / 2026-05-26)
 
-- **T026 (skip)**: `HyperOsPermissionsCheckerTest` requería Robolectric o Mockito (no configurados) para mockear PowerManager/Settings/NotificationManager/AlarmManager. Las APIs Android puras son thin wrappers; el verdadero test es runtime en device (cubierto por T035 manual + smoke del propio onboarding). La lógica testeable (state, allGranted, missingForOnboarding) está cubierta por T025 (7/7 tests verdes).
-- **T034 (skip)**: `PermissionsModule` no aporta — Hilt resuelve `HyperOsPermissionsAck` y `HyperOsPermissionsChecker` automáticamente porque ambos tienen `@Inject constructor`. `AlarmManager`/`NotificationManager`/`PowerManager` se consumen directamente con `context.getSystemService(...)` dentro del Checker. Si en el futuro hace falta provider compartido, se añade entonces.
+- **T026 — deuda técnica saldada (2026-05-26)**: la primera versión de este entry decía "skip por Robolectric/Mockito no configurados". Era deuda técnica disfrazada. Resuelto con refactor de `HyperOsPermissionsChecker` para inyectar `PermissionVerifier` interface (impl `AndroidPermissionVerifier`) + `HyperOsPermissionsAck` movido a `domain/` como interface. Test `HyperOsPermissionsCheckerTest` con 7 tests JUnit puros, fakes inline, sin Robolectric ni device. Ver ADR-012.
+- **T034 — decisión refinada (2026-05-26)**: la primera versión decía "skip, Hilt auto-resuelve". Tras el refactor de T026, `PermissionsModule` SÍ se creó pero con propósito distinto al original: `@Binds` para `PermissionVerifier`→`AndroidPermissionVerifier` y `HyperOsPermissionsAck`→`AndroidHyperOsPermissionsAck`. El alcance original ("provee `NotificationManager`/`AlarmManager`/`PowerManager`") era redundante con `RingerModule` y por eso parecía innecesario. La conclusión correcta: el módulo SÍ aporta, pero con interfaces, no con system services.
 - **Bugfix BAL Android 15+ (invalida parte de ADR-005 y research R4)**: el helper `PendingIntents.activity()` aplicaba `ActivityOptions.setPendingIntentBackgroundActivityStartMode(MODE_BACKGROUND_ACTIVITY_START_ALLOWED).toBundle()` al **CREAR** el PendingIntent — Android 15+ lo rechaza con `IllegalArgumentException: pendingIntentBackgroundActivityStartMode must not be set when creating a PendingIntent`. El modo BAL solo es válido al ENVIAR (`Context.startActivity(intent, options)` directo del FGS, que sí lo hace y funciona). Fix: eliminado el bundle BAL del helper. Ver ADR-005 § Actualización 2026-05-26.
 - **No-escape behavior en AlarmRingActivity (nuevo ADR-011)**: la alarma debe ser irrechazable — back press no la cierra, salir con home/recents la trae de vuelta al primer plano. Implementado con `OnBackPressedCallback(true)` que consume back, y `onStop()` que relanza la Activity si `!userDismissed && !isChangingConfigurations && AlarmRingService.isRunning`. Spec ampliada con FR-017 y FR-018.
 - **Countdown 5s en el trigger (FR-019)**: el botón "Disparar alarma" ahora dispara tras 5 s con opción de cancelar. Sin esto, no era práctico probar el escenario lock screen / pantalla apagada (no hay tiempo de bloquear entre el tap y el disparo). Implementado en `MainViewModel.onTriggerPressed()` + UI countdown en `MainScreen.TriggerScreen`.
 - **Notif del FGS reducida**: canal renombrado a `alarm_ring_v2` con `IMPORTANCE_LOW`, sin `setFullScreenIntent`, sin `setPriority(MAX)`, texto mínimo. Razón: con el no-escape behavior (la Activity siempre vuelve), el fullScreenIntent ya no es necesario como fallback, y el banner heads-up era ruido visual durante el desarrollo. El contrato del sistema (FGS requiere notif) se sigue cumpliendo — solo se reduce su presencia. `contentIntent` mantenido como utilidad (tap notif → abre Activity).
+
+### Resolución de deuda técnica post-validación manual (2026-05-26)
+
+Tras feedback del usuario ("no me gusta que documentes cosas como que la vas a skipear, detesto tener deuda técnica"), se ejecutó una pasada de limpieza:
+
+- **T008 — saldada**. El test "reemplazado" (`AlarmRingScreenTest` Compose-only) sigue existiendo y aporta cobertura de los composables. Adicionalmente ahora hay `AlarmRingActivityTest` con `@HiltAndroidTest` + `HiltAndroidRule` que verifica la Activity real: label, back-press no cierra, tap Aceptar finish-ea. Setup completo de Hilt Testing añadido (ver `HiltTestRunner`).
+- **minSdk bumpeado 31 → 34 (ADR-013)**. Lint detectó que estábamos usando APIs Android 14 (`setPendingIntentBackgroundActivityStartMode`, `canUseFullScreenIntent`, `FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED`, etc.) con `minSdk=31`. Sin guards `Build.VERSION`, la app crashearía en Android 12/13. Bump a 34 es coherente con la realidad: las APIs del spike son Android 14+, el target real (POCO F5) corre Android 14+/15.
+- **Warnings críticos de lint corregidos**:
+  - `WakelockTimeout`: `acquire(30 min)` en `AlarmRingService` con constante `WAKE_LOCK_TIMEOUT_MS`.
+  - `QueryPermissionsNeeded`: bloque `<queries>` en manifest declarando los `Settings.ACTION_*` que `PermissionDeepLinkResolver.resolveActivity()` consulta.
+  - `BatteryLife`: `@SuppressLint` con justificación documentada (Cue es uso personal, no Play Store).
+- **Warnings cosméticos remanentes aceptados** (anotados, no resueltos): updates menores de versiones (AGP 9.0.1→9.2.1, Compose BOM 2026.05.00→2026.05.01, Room 2.7.2→2.8.4, navigation3 1.1.0→1.1.2, etc.), `UnusedResources` (XML de backup default del scaffold), `UseKtx` (estilo Kotlin), `ObsoleteSdkInt` en `mipmap-anydpi-v26` (con `minSdk=34` ese folder ya no es necesario, pero el scaffold lo dejó). Estos NO son deuda crítica — son backlog que no afecta funcionalidad ni seguridad.
+- **Resumen métricas tests**: 17 unit tests (3 DismissMethod + 7 HyperOsPermissionsState + 7 HyperOsPermissionsChecker) + 9 instrumentados (2 AlarmRingScreen + 3 AlarmRingActivity + 4 HyperOsPermissionsScreen) = **26 tests automatizados verdes**. Antes de esta pasada: 5 tests. Crecimiento 5x. Hilt Testing setup completo (T011 → cumplido).

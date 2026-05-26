@@ -2,20 +2,21 @@ package com.tioben08.cue.data.permissions
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.tioben08.cue.domain.permissions.HyperOsPermissionsAck
 import com.tioben08.cue.domain.permissions.MissingPermission
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class HyperOsPermissionsAck @Inject constructor(
+class AndroidHyperOsPermissionsAck @Inject constructor(
     @ApplicationContext context: Context,
-) {
+) : HyperOsPermissionsAck {
 
     private val prefs: SharedPreferences =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-    fun load(): Set<MissingPermission> =
+    override fun load(): Set<MissingPermission> =
         prefs.getStringSet(KEY_ACKNOWLEDGED, emptySet())
             ?.mapNotNullTo(mutableSetOf()) { name ->
                 runCatching { MissingPermission.valueOf(name) }.getOrNull()
@@ -23,7 +24,7 @@ class HyperOsPermissionsAck @Inject constructor(
             }
             ?: emptySet()
 
-    fun add(perm: MissingPermission) {
+    override fun add(perm: MissingPermission) {
         require(perm.severity == MissingPermission.Severity.CRITICAL_UNVERIFIABLE) {
             "add() solo acepta CRITICAL_UNVERIFIABLE; ${perm.name} es ${perm.severity}"
         }
@@ -31,7 +32,7 @@ class HyperOsPermissionsAck @Inject constructor(
         prefs.edit().putStringSet(KEY_ACKNOWLEDGED, updated).apply()
     }
 
-    fun remove(perm: MissingPermission) {
+    override fun remove(perm: MissingPermission) {
         val updated = (load() - perm).map { it.name }.toSet()
         prefs.edit().putStringSet(KEY_ACKNOWLEDGED, updated).apply()
     }

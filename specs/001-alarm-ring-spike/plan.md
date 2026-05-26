@@ -23,7 +23,7 @@ Validar la cadena técnica completa de la alarma de Cue — `BroadcastReceiver` 
 - Instrumented: Compose UI Test + Espresso para `AlarmRingActivity` (verifica `showWhenLocked`/`turnScreenOn` y flujo del botón Aceptar).
 - Manual: criterios de éxito SC-001 a SC-005 verificables sólo en device físico — no automatizables fielmente.
 
-**Target Platform**: Android 12+ (`minSdk` 31), `compileSdk`/`targetSdk` 36 (Android 16). Device primario POCO F5 con HyperOS. Java toolchain 17.
+**Target Platform**: Android 14+ (`minSdk` 34 — bumpeado de 31 en ADR-013 por uso de APIs Android 14 como `FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED`, `MODE_BACKGROUND_ACTIVITY_START_ALLOWED`, `canUseFullScreenIntent`), `compileSdk`/`targetSdk` 36 (Android 16). Device primario POCO F5 con HyperOS. Java toolchain 17.
 
 **Project Type**: mobile-app (Android nativo, single module `app/`).
 

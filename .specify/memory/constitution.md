@@ -58,7 +58,7 @@ Cue es proyecto personal pero apunta a portfolio. Esto significa: tests donde co
 | Scheduling | `AlarmManager.setAlarmClock` (ADR-001) |
 | Java toolchain | 17 |
 | `compileSdk` / `targetSdk` | 36 (Android 16) |
-| `minSdk` | 31 (Android 12) — barrera donde `SCHEDULE_EXACT_ALARM` cambia |
+| `minSdk` | 34 (Android 14) — bumpeado de 31 en ADR-013 por uso de APIs Android 14 |
 | Package | `com.tioben08.cue` |
 | Cross-platform | NO (Android nativo only — sin KMP, Flutter, RN) |
 | Backend | NO (sin servidor; campos `updatedAt`/`remoteId` reservados para sync futuro) |
