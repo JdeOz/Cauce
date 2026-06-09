@@ -8,6 +8,16 @@
 
 **Input**: User description: "Feature 002 de Cauce. Rutinas multi-paso guiadas que disparan a hora fija y llevan al usuario paso a paso. La app actúa como función ejecutiva externa para una persona con sospecha de TDAH adulto: muestra siempre qué toca hacer ahora, guía por rutinas paso a paso con tiempo visible, y estructura el día sin saturar. Sin gamificación, sin streaks, sin culpa, sin configuración compleja. Cinco rutinas hardcoded en el MVP (matutina, mediodía, caminata, cena, nocturna). Seis pantallas: Ahora, Rutina en ejecución, Lista de rutinas, Detalle de rutina, Vista del día completo, Onboarding."
 
+## Clarifications
+
+### Session 2026-06-09
+
+- Q: Ventana de tolerancia desde la hora de disparo si el dispositivo estaba apagado o reiniciándose → A: 15 min (equivalente al comportamiento default de alarmas del sistema Android)
+- Q: Cuando una rutina se pierde por superposición (la anterior siguió abierta >30 min), ¿se notifica al usuario? → A: Notificación silenciosa (sin sonido ni vibración) con texto neutro, tap → abre "Ahora"
+- Q: Alcance del onboarding de Permisos (sub-pantalla 6.2) → A: Permisos runtime + deep-link al checklist HyperOS dentro de la misma pantalla. Primero diálogos nativos de runtime; después aparece sección "Configurar HyperOS" con botón "Abrir checklist HyperOS" que lleva al flujo de feature 001. "Después" sigue siendo opción de skip total.
+- Q: ¿El timer del paso corre en wall-time real o se pausa cuando la app pierde el foreground? → A: Wall-time real. El timer cuenta tiempo del reloj independientemente de si la app está en foreground; la mayoría de pasos (paseo, ducha, cocinar) se ejecutan con la app en background y el "tiempo restante" tiene sentido solo si es real.
+- Q: ¿Qué hace el botón "back" del dispositivo durante la pantalla full-screen de Rutina en ejecución? → A: Minimiza la rutina a background (no abandona). La rutina sigue activa con su notif persistente; volver al primer plano se hace tocando la notif. En esta versión MVP no hay botón "cerrar rutina" explícito — para abandonar realmente, el usuario completa/salta todos los pasos o deja correr el timeout de 2 horas.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 — Disparo y guía paso a paso de una rutina (Priority: P1)
@@ -77,10 +87,11 @@ La primera vez que el usuario abre la app después de instalarla, ve 3 pantallas
 **Acceptance Scenarios**:
 
 1. **Given** la app está recién instalada y nunca se ha abierto, **When** el usuario la abre por primera vez, **Then** ve la pantalla de Bienvenida con el nombre "Cauce" y una explicación corta del concepto de rutinas guiadas + botón "Continuar".
-2. **Given** el usuario está en la pantalla de Bienvenida, **When** toca "Continuar", **Then** ve la pantalla de Permisos solicitando notificaciones y alarmas exactas, con explicación corta del por qué y botones "Otorgar permisos" / "Después".
-3. **Given** el usuario está en la pantalla de Permisos, **When** toca "Otorgar permisos", **Then** el sistema operativo presenta los diálogos nativos de cada permiso requerido en secuencia. Independientemente de la respuesta, el usuario avanza a la siguiente pantalla.
-4. **Given** el usuario completó las pantallas anteriores, **When** ve la tercera pantalla, **Then** lee la recomendación de empezar con solo la rutina matutina activada (las demás están OFF) y toca "Entendido, empezar" para llegar a "Ahora".
-5. **Given** el usuario ya completó el onboarding una vez, **When** cierra y reabre la app, **Then** abre directamente en "Ahora" y NO vuelve a ver el onboarding, ni desde "Acerca de" ni desde ningún otro flujo.
+2. **Given** el usuario está en la pantalla de Bienvenida, **When** toca "Continuar", **Then** ve la pantalla de Permisos con explicación corta del por qué y botones "Otorgar permisos" / "Después".
+3. **Given** el usuario está en la pantalla de Permisos, **When** toca "Otorgar permisos", **Then** el sistema operativo presenta los diálogos nativos de runtime (notificaciones, alarmas exactas) en secuencia; al completarlos aparece dentro de la misma pantalla la sección "Configurar HyperOS" con un botón que abre el checklist HyperOS heredado de feature 001. El usuario puede completar el checklist HyperOS o saltarlo (botón "Continuar" sigue disponible).
+4. **Given** el usuario está en la pantalla de Permisos, **When** toca "Después", **Then** la pantalla se salta entera (sin pedir runtime ni mostrar HyperOS) y avanza directamente al paso 6.3.
+5. **Given** el usuario completó las pantallas anteriores, **When** ve la tercera pantalla, **Then** lee la recomendación de empezar con solo la rutina matutina activada (las demás están OFF) y toca "Entendido, empezar" para llegar a "Ahora".
+6. **Given** el usuario ya completó el onboarding una vez, **When** cierra y reabre la app, **Then** abre directamente en "Ahora" y NO vuelve a ver el onboarding, ni desde "Acerca de" ni desde ningún otro flujo.
 
 ---
 
@@ -119,12 +130,13 @@ El usuario puede ver todos los pasos de una rutina específica, con su orden, t�
 
 ### Edge Cases
 
-- **Reboot durante o cerca de la hora de disparo**: si el dispositivo arranca después de la hora de disparo de una rutina, ¿se dispara con retraso o se considera perdida? [NEEDS CLARIFICATION: ventana de tolerancia exacta no definida — por ejemplo, matutina dispara 08:00, dispositivo prende 08:15, ¿dispara igual con 15 min de retraso o se considera perdida?]
+- **Reboot durante o cerca de la hora de disparo**: si el dispositivo arranca después de la hora de disparo de una rutina, la rutina dispara igual con su retraso siempre que el retraso sea **≤ 15 min**. Si pasaron más de 15 min desde la hora original, la rutina se considera perdida ese día y se reprograma para el día siguiente. Por ejemplo: matutina dispara 08:00. Si el dispositivo prende 08:14, la matutina dispara inmediatamente. Si prende 08:30, ya no dispara ese día.
 - **Rutina activa al rebootear**: si una rutina estaba en curso cuando se reinició el dispositivo y han pasado menos de 2h desde su disparo original, se reanuda en el paso donde quedó. Si pasaron más de 2h, se marca abandonada y no se reanuda.
 - **Superposición de rutinas**: si una rutina sigue activa cuando dispara la siguiente, la nueva NO toma pantalla — espera con una notificación que dice "[Nueva rutina] esperando — termina o cierra la actual". Al cerrar la actual, la nueva entra.
-- **Rutina perdida por superposición prolongada**: si pasan más de 30 min sin que el usuario cierre la rutina anterior, la rutina nueva se considera perdida y se reprograma para mañana. [NEEDS CLARIFICATION: ¿hay notificación silenciosa informando al usuario "[Caminata] se omitió hoy" o desaparece sin decir nada?]
+- **Rutina perdida por superposición prolongada**: si pasan más de 30 min sin que el usuario cierre la rutina anterior, la rutina nueva se considera perdida y se reprograma para mañana. La app emite una **notificación silenciosa** (sin sonido ni vibración) con texto neutro del estilo "[Caminata] no entró hoy. Mañana vuelve a su hora." Tap → abre "Ahora".
 - **Timeout de rutina sin completarse**: si pasan más de 2 horas desde el disparo sin que el usuario complete o cierre la rutina, se marca abandonada automáticamente y se cierra.
-- **Usuario sale de la app durante una rutina activa**: la rutina sigue activa internamente. Una notificación persistente muestra paso actual + tiempo restante. Tocar la notificación devuelve al usuario al paso exacto donde estaba.
+- **Usuario sale de la app durante una rutina activa**: la rutina sigue activa internamente. Una notificación persistente muestra paso actual + tiempo restante. Tocar la notificación devuelve al usuario al paso exacto donde estaba. El timer corre en wall-time real (FR-019a) — no se pausa por background.
+- **Botón "back" durante una rutina activa**: minimiza la rutina a background (no la cierra ni abandona). La rutina sigue activa, accesible vía notif persistente. No hay botón "cerrar rutina" explícito en MVP; para abandonar realmente, completar/saltar todos los pasos o esperar el timeout de 2h.
 - **Pantalla bloqueada cuando dispara una rutina**: la rutina aparece sobre el bloqueo sin requerir desbloqueo previo (igual que una alarma del sistema).
 - **Permisos críticos denegados**: si el usuario rechaza permisos en el onboarding o los revoca después, las rutinas no podrán disparar a pantalla completa. La app debe seguir abriendo pero comunicar el estado (sin culpabilizar). [El alcance exacto de esto se trata en plan técnico — no en esta spec.]
 - **Cambio de hora del sistema** (cambio manual, zona horaria, horario de verano): las rutinas reprogramadas siguen vigentes con la nueva hora del sistema. No se intenta detectar ni alertar.
@@ -133,7 +145,7 @@ El usuario puede ver todos los pasos de una rutina específica, con su orden, t�
 - **Llamada entrante cuando dispara una rutina**: el comportamiento se hereda de feature 001 (la llamada toma prioridad, la rutina queda en espera y aparece cuando la llamada termina).
 - **Toque de "Cerrar" en la pantalla de "Rutina completada" antes de los 10s**: cierra inmediatamente y vuelve a "Ahora", sin esperar el timer.
 - **Caminata paso "Volver a casa"**: se asume que se fusiona con el paso anterior ("Salir a caminar"), de modo que Caminata tiene 11 pasos efectivos en lugar de 12 (ver Assumptions).
-- **Alcance del onboarding de Permisos**: [NEEDS CLARIFICATION: la pantalla de Permisos del onboarding (6.2) solicita permisos runtime estándar (notificaciones, alarmas exactas); no está claro si también debe deep-linkear al checklist HyperOS preexistente, o si los permisos HyperOS quedan accesibles solo por flujo aparte como ya existe en feature 001.]
+- **Alcance del onboarding de Permisos**: la sub-pantalla 6.2 cubre dos secciones secuenciales dentro de la misma pantalla. (1) Permisos runtime estándar (notificaciones, alarmas exactas), solicitados por diálogos nativos del sistema. (2) Sección "Configurar HyperOS" con botón "Abrir checklist HyperOS" que deep-linkea al flujo de configuración HyperOS que ya existe desde feature 001. El botón "Después" del onboarding skipea toda la pantalla y avanza al paso 6.3.
 
 ## Requirements *(mandatory)*
 
@@ -169,19 +181,23 @@ El usuario puede ver todos los pasos de una rutina específica, con su orden, t�
 
 - **FR-018**: El estado de una rutina activa (paso actual, pasos completados, pasos saltados, hora de disparo) debe persistir entre cierres de la app.
 - **FR-019**: Si el usuario cierra la app durante una rutina activa y la vuelve a abrir, debe encontrar la rutina en el mismo paso donde la dejó.
+- **FR-019a**: El timer del paso debe correr en **wall-time real**: cuenta tiempo del reloj del sistema independientemente del estado de la app (foreground, background, pantalla apagada, otra app encima). Si el usuario sale 30 segundos y vuelve, debe ver el timer 30 segundos más cerca de cero que cuando salió. La notificación persistente debe reflejar el mismo tiempo restante que la pantalla principal en todo momento. El timer NO se pausa por pérdida de foreground.
 - **FR-020**: Si han pasado más de 2 horas desde el disparo original de una rutina sin que el usuario la haya completado, la rutina debe marcarse como abandonada automáticamente y cerrarse. El sistema debe dejar de mostrar su pantalla full-screen y la app debe volver a "Ahora".
 - **FR-021**: Tras un reinicio del dispositivo, si quedó una rutina activa y han pasado menos de 2 horas desde su disparo original, la rutina debe reanudarse en el paso donde quedó. Si pasaron más de 2 horas, debe marcarse como abandonada.
+- **FR-021a**: Si la hora de disparo de una rutina cayó durante un período en que el dispositivo estaba apagado o reiniciándose, y han pasado **15 minutos o menos** desde la hora de disparo cuando el sistema vuelve a estar operativo, la rutina debe disparar igualmente con su retraso real. Si pasaron más de 15 minutos, la rutina se considera perdida ese día y se reprograma para el siguiente día a su hora habitual.
 
 #### Sobre la superposición de rutinas
 
 - **FR-022**: Si una rutina sigue activa cuando dispara la siguiente, la nueva NO debe tomar pantalla completa. En su lugar, debe emitir una notificación de "esperando" con el texto "[Nueva rutina] esperando — termina o cierra la actual".
 - **FR-023**: Cuando el usuario completa o cierra la rutina actual, si hay una rutina "esperando", esta debe tomar pantalla completa inmediatamente.
 - **FR-024**: Si una rutina queda en estado "esperando" por más de 30 minutos sin que el usuario cierre la rutina anterior, debe considerarse perdida (no se ejecuta) y reprogramarse para el día siguiente a su hora habitual.
+- **FR-024a**: Cuando una rutina se pierde por superposición prolongada (per FR-024), la app debe emitir una notificación silenciosa (sin sonido, sin vibración, prioridad baja) con texto neutro del estilo "[Nombre de la rutina] no entró hoy. Mañana vuelve a su hora." Tocar la notificación debe abrir la app en la pantalla "Ahora".
 
 #### Sobre la notificación persistente
 
 - **FR-025**: Mientras una rutina está activa, la app debe mostrar una notificación persistente que muestre el nombre de la rutina, el paso actual y el tiempo restante del paso. La notificación debe ser visible en pantalla bloqueada.
 - **FR-026**: Tocar la notificación persistente debe devolver al usuario a la pantalla de la rutina en el paso exacto donde quedó.
+- **FR-026a**: El botón "back" del dispositivo, mientras la pantalla full-screen de Rutina en ejecución está visible, debe **minimizar la rutina a background** (no abandonarla). La rutina permanece activa con su notificación persistente intacta y con el timer corriendo en wall-time. Tocar la notificación persistente devuelve al usuario al paso exacto donde quedó. No existe en esta versión MVP un botón "cerrar rutina" explícito; para abandonar realmente, el usuario debe completar/saltar todos los pasos o esperar el timeout automático de 2h (FR-020).
 
 #### Sobre la pantalla "Ahora"
 
@@ -200,9 +216,9 @@ El usuario puede ver todos los pasos de una rutina específica, con su orden, t�
 
 #### Sobre el onboarding
 
-- **FR-036**: La primera vez que el usuario abre la app después de instalarla, debe mostrarse un onboarding de 3 sub-pantallas secuenciales: (1) Bienvenida con el nombre "Cauce" y explicación corta del concepto; (2) Solicitud de permisos críticos (notificaciones, alarmas exactas) con explicación corta; (3) Recomendación de empezar con solo la rutina matutina activada.
+- **FR-036**: La primera vez que el usuario abre la app después de instalarla, debe mostrarse un onboarding de 3 sub-pantallas secuenciales: (1) Bienvenida con el nombre "Cauce" y explicación corta del concepto; (2) Permisos: primero diálogos nativos de runtime (notificaciones, alarmas exactas), luego sección "Configurar HyperOS" con botón que deep-linkea al checklist HyperOS heredado de feature 001; (3) Recomendación de empezar con solo la rutina matutina activada.
 - **FR-037**: El onboarding solo debe aparecer la primera vez. En aperturas subsiguientes, la app debe abrir directamente en "Ahora", sin opción de volver a ver el onboarding desde ningún flujo.
-- **FR-038**: La pantalla de permisos del onboarding debe ofrecer al usuario las opciones "Otorgar permisos" (que lleva al diálogo nativo del sistema operativo) o "Después" (que avanza sin solicitar). Independientemente de la elección, el flujo continúa.
+- **FR-038**: La pantalla de permisos del onboarding debe ofrecer al usuario las opciones "Otorgar permisos" o "Después". "Otorgar permisos" presenta los diálogos nativos de runtime en secuencia (notificaciones, alarmas exactas); al completarlos, aparece dentro de la misma pantalla la sección "Configurar HyperOS" con un botón que deep-linkea al checklist HyperOS preexistente. "Después" salta toda la pantalla y avanza al paso 6.3. Independientemente de la elección, el flujo de onboarding continúa hasta llegar a "Ahora".
 
 #### Sobre la apariencia y el lenguaje
 
