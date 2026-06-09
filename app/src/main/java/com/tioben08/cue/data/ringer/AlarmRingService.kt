@@ -9,23 +9,54 @@ import android.os.IBinder
 import android.os.PowerManager
 import android.os.VibrationEffect
 import android.os.Vibrator
-import androidx.core.app.NotificationCompat
-import com.tioben08.cue.CueApplication
-import com.tioben08.cue.R
-import com.tioben08.cue.core.PendingIntents
-import com.tioben08.cue.data.scheduler.AlarmActions
 import com.tioben08.cue.MainActivity
+import com.tioben08.cue.core.PendingIntents
+import com.tioben08.cue.core.time.ClockProvider
+import com.tioben08.cue.data.scheduler.AlarmActions
+import com.tioben08.cue.domain.execution.ExecutionRepository
+import com.tioben08.cue.domain.routine.RoutineId
+import com.tioben08.cue.domain.usecases.StartRoutineUseCase
+import com.tioben08.cue.presentation.routine.run.RoutineRunActivity
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/**
+ * Foreground service que sostiene el ciclo de una rutina activa.
+ *
+ * Flujo (feature 002):
+ * 1. `AlarmTriggerReceiver` dispara `ACTION_RING` con `EXTRA_ROUTINE_ID`.
+ * 2. Service inicia foreground con notif persistente (`RoutineForegroundNotification`).
+ * 3. `StartRoutineUseCase` crea la ejecución en Room (Running o WaitingTurn).
+ * 4. Si quedó Running: lanza `RoutineRunActivity` con BAL opt-in, reproduce
+ *    audio + vibra, mantiene wake lock, y actualiza la notif cada 60s.
+ * 5. Cuando la ejecución activa pasa a no-Running (Completed/Abandoned/null),
+ *    el service se detiene a sí mismo.
+ *
+ * El path legacy de feature 001 (`ACTION_RING` sin `EXTRA_ROUTINE_ID`) se
+ * mantiene degradado: suena y abre `MainActivity` (no más AlarmRingActivity).
+ */
 @AndroidEntryPoint
 class AlarmRingService : Service() {
 
     @Inject lateinit var alarmRinger: AlarmRinger
     @Inject lateinit var vibrator: Vibrator
     @Inject lateinit var powerManager: PowerManager
+    @Inject lateinit var notificationBuilder: RoutineForegroundNotification
+    @Inject lateinit var executionRepository: ExecutionRepository
+    @Inject lateinit var startRoutineUseCase: StartRoutineUseCase
+    @Inject lateinit var clock: ClockProvider
 
     private var wakeLock: PowerManager.WakeLock? = null
+    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var observerJob: Job? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -42,14 +73,14 @@ class AlarmRingService : Service() {
         if (isRunningInternal) return
         isRunningInternal = true
 
-        val label = intent.getStringExtra(AlarmActions.EXTRA_ALARM_LABEL)
-            ?: AlarmActions.DEFAULT_LABEL
-        val dismissKind = intent.getStringExtra(AlarmActions.EXTRA_DISMISS_METHOD_KIND)
-            ?: AlarmActions.DEFAULT_DISMISS_METHOD_KIND
+        val routineIdValue = intent.getLongExtra(AlarmActions.EXTRA_ROUTINE_ID, -1L)
+        val isRoutineFlow = routineIdValue >= 0L
 
+        // Arrancamos foreground con una notif inicial mínima — la primera
+        // emisión del repo la sustituirá por la versión completa con timer.
         startForeground(
-            NOTIF_ID,
-            buildNotification(label),
+            RoutineForegroundNotification.NOTIFICATION_ID,
+            buildInitialNotification(intent.getStringExtra(AlarmActions.EXTRA_ALARM_LABEL).orEmpty()),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED,
         )
 
@@ -59,28 +90,83 @@ class AlarmRingService : Service() {
         ).apply { acquire(WAKE_LOCK_TIMEOUT_MS) }
 
         alarmRinger.start()
-
-        val effect = VibrationEffect.createWaveform(
-            longArrayOf(800L, 400L),
-            intArrayOf(255, 0),
-            0,
+        vibrator.vibrate(
+            VibrationEffect.createWaveform(
+                longArrayOf(800L, 400L),
+                intArrayOf(255, 0),
+                0,
+            )
         )
-        vibrator.vibrate(effect)
 
-        val activityIntent = Intent(this, MainActivity::class.java).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            putExtra(AlarmActions.EXTRA_ALARM_LABEL, label)
-            putExtra(AlarmActions.EXTRA_DISMISS_METHOD_KIND, dismissKind)
+        if (isRoutineFlow) {
+            startRoutineFlow(RoutineId(routineIdValue))
+        } else {
+            // Legacy degradado: solo abre MainActivity.
+            launchActivity(Intent(this, MainActivity::class.java))
         }
+    }
+
+    private fun startRoutineFlow(routineId: RoutineId) {
+        serviceScope.launch {
+            // 1. Crear la ejecución (Running o WaitingTurn).
+            val outcome = startRoutineUseCase.execute(routineId, clock.now())
+
+            when (outcome) {
+                is StartRoutineUseCase.Outcome.Started -> {
+                    // 2. Lanzar RoutineRunActivity con BAL opt-in.
+                    val activityIntent = Intent(this@AlarmRingService, RoutineRunActivity::class.java).apply {
+                        flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                    }
+                    launchActivity(activityIntent)
+
+                    // 3. Observar el estado activo. Cuando deja de ser Running,
+                    //    paramos el service.
+                    observerJob = launch {
+                        executionRepository.observeActiveExecution().collectLatest { snapshot ->
+                            if (snapshot == null) {
+                                stopSelfCleanly()
+                                return@collectLatest
+                            }
+                            val notif = notificationBuilder.build(this@AlarmRingService, snapshot)
+                            updateNotification(notif)
+                        }
+                    }
+
+                    // 4. Tick para refrescar la notif cada 60s con el nuevo `remaining`.
+                    launch {
+                        while (isRunningInternal) {
+                            delay(60_000L)
+                            val snap = executionRepository.getActiveExecution() ?: continue
+                            updateNotification(notificationBuilder.build(this@AlarmRingService, snap))
+                        }
+                    }
+                }
+                is StartRoutineUseCase.Outcome.Waiting -> {
+                    // La nueva rutina queda esperando — no abrimos pantalla.
+                    // El handover lo gestionará otro flujo (Polish T097-T100).
+                    // Por ahora cerramos el service: la notif "esperando" se
+                    // emite por el UseCase NotifyWaitingUseCase (también Polish).
+                    stopSelfCleanly()
+                }
+            }
+        }
+    }
+
+    private fun launchActivity(intent: Intent) {
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         val balBundle = ActivityOptions.makeBasic()
             .setPendingIntentBackgroundActivityStartMode(
                 ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED
             )
             .toBundle()
-        startActivity(activityIntent, balBundle)
+        startActivity(intent, balBundle)
     }
 
     private fun handleDismiss() {
+        stopSelfCleanly()
+    }
+
+    private fun stopSelfCleanly() {
         releaseResources()
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
@@ -88,51 +174,51 @@ class AlarmRingService : Service() {
 
     override fun onDestroy() {
         releaseResources()
+        serviceScope.cancel()
         super.onDestroy()
     }
 
     private fun releaseResources() {
         isRunningInternal = false
+        observerJob?.cancel()
+        observerJob = null
         runCatching { alarmRinger.stop() }
         runCatching { vibrator.cancel() }
         runCatching { wakeLock?.takeIf { it.isHeld }?.release() }
         wakeLock = null
     }
 
-    private fun buildNotification(label: String): Notification {
+    private fun buildInitialNotification(label: String): Notification {
         val openActivityPi = PendingIntents.activity(
             context = this,
             requestCode = NOTIF_REQUEST_CODE,
-            intent = Intent(this, MainActivity::class.java)
+            intent = Intent(this, RoutineRunActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         )
-        return NotificationCompat.Builder(this, CueApplication.CHANNEL_ALARM_RING)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setContentTitle(label)
-            .setContentText("Sonando")
-            .setCategory(NotificationCompat.CATEGORY_ALARM)
+        return androidx.core.app.NotificationCompat.Builder(this, com.tioben08.cue.CueApplication.CHANNEL_ROUTINES_RUNNING)
+            .setSmallIcon(com.tioben08.cue.R.drawable.ic_launcher_foreground)
+            .setContentTitle(label.ifBlank { "Cauce" })
+            .setContentText("Iniciando…")
+            .setCategory(androidx.core.app.NotificationCompat.CATEGORY_ALARM)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSound(null)
-            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setVisibility(androidx.core.app.NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(openActivityPi)
             .build()
+    }
+
+    private fun updateNotification(notif: Notification) {
+        val nm = getSystemService(android.app.NotificationManager::class.java)
+        nm.notify(RoutineForegroundNotification.NOTIFICATION_ID, notif)
     }
 
     companion object {
         @Volatile private var isRunningInternal: Boolean = false
         val isRunning: Boolean get() = isRunningInternal
 
-        private const val NOTIF_ID = 1001
         private const val NOTIF_REQUEST_CODE = 1
-        private const val WAKE_LOCK_TAG = "Cue:AlarmRing"
-
-        /**
-         * Timeout máximo del WakeLock — protección de seguridad para que un bug en
-         * el cleanup no deje el lock pegado consumiendo batería. 30 minutos es
-         * generoso para alarmas reales (el usuario casi siempre la apaga antes);
-         * más allá de eso, el cleanup defensivo del sistema toma sobre.
-         */
-        private const val WAKE_LOCK_TIMEOUT_MS: Long = 30 * 60 * 1000L
+        private const val WAKE_LOCK_TAG = "Cauce:RoutineRing"
+        private const val WAKE_LOCK_TIMEOUT_MS: Long = 2 * 60 * 60 * 1000L  // 2h matches FR-020 timeout
     }
 }

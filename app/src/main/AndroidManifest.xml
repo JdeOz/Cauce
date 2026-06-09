@@ -59,6 +59,16 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".presentation.routine.run.RoutineRunActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:theme="@style/Theme.Cauce.FullScreenRoutine" />
+
         <service
             android:name=".data.ringer.AlarmRingService"
             android:exported="false"
@@ -71,6 +81,18 @@
             android:directBootAware="true">
             <intent-filter>
                 <action android:name="com.tioben08.cue.action.TRIGGER_ALARM" />
+                <action android:name="com.tioben08.cue.action.ROUTINE_TRIGGER" />
+                <action android:name="com.tioben08.cue.action.PREWARNING" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".data.scheduler.BootCompletedReceiver"
+            android:exported="true"
+            android:directBootAware="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
 
