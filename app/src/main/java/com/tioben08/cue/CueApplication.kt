@@ -3,15 +3,29 @@ package com.tioben08.cue
 import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import com.tioben08.cue.domain.usecases.ReprogramAllAlarmsUseCase
 import dagger.hilt.android.HiltAndroidApp
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltAndroidApp
 class CueApplication : Application() {
+
+    @Inject lateinit var reprogramAllAlarms: ReprogramAllAlarmsUseCase
+
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onCreate() {
         super.onCreate()
         createAlarmRingChannel()
         createRoutineChannels()
+        // Asegurar que las alarmas de las rutinas activadas estén programadas.
+        // Cubre: primer install, recovery, reapertura. Idempotente con el
+        // BootCompletedReceiver que también reprograma post-reboot.
+        appScope.launch { runCatching { reprogramAllAlarms.execute() } }
     }
 
     /**
