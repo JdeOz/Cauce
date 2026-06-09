@@ -51,46 +51,46 @@ description: "Task list for Feature 002 — Rutinas guiadas (MVP Cauce)"
 
 ### Domain (sin Android imports)
 
-- [ ] T007 [P] Crear `domain/routine/RoutineId.kt`, `StepId.kt`, `ExecutionId.kt` (value classes con `@JvmInline value class X(val value: Long)`).
-- [ ] T008 [P] Crear `domain/routine/TimeOfDay.kt` (data class con `hour: Int, minute: Int`, validation 0-23 / 0-59) y `domain/routine/DemonstrationImage.kt` (sealed interface con 8 `data object`s para los stretches).
-- [ ] T009 [P] Crear `domain/routine/Routine.kt`, `Step.kt`, `RoutineWithEnabled.kt` (data classes según `data-model.md`).
-- [ ] T010 [P] Crear `domain/execution/ExecutionState.kt` (enum: Pending, Running, WaitingTurn, Completed, Abandoned, Lost) y `StepState.kt` (enum: Pending, Done, Skipped, NotApplicable).
-- [ ] T011 [P] Crear `domain/execution/RoutineExecution.kt`, `StepExecution.kt`, `ActiveExecutionSnapshot.kt`, `PostponeOption.kt` (sealed interface: FiveMin, TenMin).
-- [ ] T012 [P] Crear interfaces de repositorio en `domain/`: `routine/RoutineRepository.kt`, `execution/ExecutionRepository.kt`, `onboarding/OnboardingRepository.kt`. Exactamente como están en `contracts/routine-repository.md` y `contracts/execution-repository.md`.
-- [ ] T013 [P] Crear interfaces de scheduling/utilidades en `domain/`: `scheduling/RoutineScheduler.kt` (`fun scheduleAll(routines: List<Routine>)`, `fun cancelAll()`), `scheduling/AlarmKind.kt` (enum: TRIGGER, PREWARNING), `core/ClockProvider.kt` (`fun now(): Instant`).
-- [ ] T014 [P] Crear función pura `domain/execution/StepTimer.kt` con `computeStepTimer(stepDuration, startedAt, now): StepTimerSnapshot` exactamente según ADR-015.
-- [ ] T015 [P] Crear función pura `domain/scheduling/RoutineAlarmIds.kt` con `idFor(routineId, kind): Int` exactamente según `research.md` R2 (offset 1000 TRIGGER, 2000 PREWARNING).
+- [X] T007 [P] Crear `domain/routine/RoutineId.kt`, `StepId.kt`, `ExecutionId.kt` (value classes con `@JvmInline value class X(val value: Long)`).
+- [X] T008 [P] Crear `domain/routine/TimeOfDay.kt` (data class con `hour: Int, minute: Int`, validation 0-23 / 0-59) y `domain/routine/DemonstrationImage.kt` (sealed interface con 8 `data object`s para los stretches).
+- [X] T009 [P] Crear `domain/routine/Routine.kt`, `Step.kt`, `RoutineWithEnabled.kt` (data classes según `data-model.md`).
+- [X] T010 [P] Crear `domain/execution/ExecutionState.kt` (enum: Pending, Running, WaitingTurn, Completed, Abandoned, Lost) y `StepState.kt` (enum: Pending, Done, Skipped, NotApplicable).
+- [X] T011 [P] Crear `domain/execution/RoutineExecution.kt`, `StepExecution.kt`, `ActiveExecutionSnapshot.kt`, `PostponeOption.kt` (sealed interface: FiveMin, TenMin).
+- [X] T012 [P] Crear interfaces de repositorio en `domain/`: `routine/RoutineRepository.kt`, `execution/ExecutionRepository.kt`, `onboarding/OnboardingRepository.kt`. Exactamente como están en `contracts/routine-repository.md` y `contracts/execution-repository.md`.
+- [X] T013 [P] Crear interfaces de scheduling/utilidades en `domain/`: `scheduling/RoutineScheduler.kt` (`fun scheduleAll(routines: List<Routine>)`, `fun cancelAll()`), `scheduling/AlarmKind.kt` (enum: TRIGGER, PREWARNING), `core/ClockProvider.kt` (`fun now(): Instant`).
+- [X] T014 [P] Crear función pura `domain/execution/StepTimer.kt` con `computeStepTimer(stepDuration, startedAt, now): StepTimerSnapshot` exactamente según ADR-015.
+- [X] T015 [P] Crear función pura `domain/scheduling/RoutineAlarmIds.kt` con `idFor(routineId, kind): Int` exactamente según `research.md` R2 (offset 1000 TRIGGER, 2000 PREWARNING).
 
 ### Data — Room schema y seed
 
-- [ ] T016 Crear Room entities en `data/routine/db/`: `RoutineEntity.kt`, `StepEntity.kt`, `RoutineEnabledStateEntity.kt`. Y en `data/execution/db/`: `RoutineExecutionEntity.kt`, `StepExecutionEntity.kt`. Y en `data/onboarding/db/`: `OnboardingStateEntity.kt`. Schema exactamente según `data-model.md`.
-- [ ] T017 [P] Crear DAOs en sus respectivas carpetas: `RoutineDao.kt`, `ExecutionDao.kt`, `OnboardingStateDao.kt`. Queries `@Query` exactamente según `data-model.md` sección "DAOs".
-- [ ] T018 [P] Crear mappers `data/routine/RoutineMapper.kt` (`RoutineEntity + List<StepEntity> → Routine`) y `data/execution/ExecutionMapper.kt` (entity ↔ domain).
-- [ ] T019 Crear `data/routine/db/RoutineSeeder.kt`: objeto con `seedAll(db: SupportSQLiteDatabase)` que inserta las 5 rutinas + sus 39 pasos efectivos (Caminata fusionada → 11 pasos) + 5 rows `routine_enabled_state` con Matutina=ON, resto=OFF. Datos exactos según `spec.md` sección "Las 5 rutinas".
-- [ ] T020 Crear `data/db/CauceDatabase.kt`: `@Database(entities=[6], version=1) abstract class CauceDatabase : RoomDatabase()`, con `companion object` `build(context)` que usa `createDeviceProtectedStorageContext()` (ADR-016) y `addCallback(onCreate=seedAll)`.
+- [X] T016 Crear Room entities en `data/routine/db/`: `RoutineEntity.kt`, `StepEntity.kt`, `RoutineEnabledStateEntity.kt`. Y en `data/execution/db/`: `RoutineExecutionEntity.kt`, `StepExecutionEntity.kt`. Y en `data/onboarding/db/`: `OnboardingStateEntity.kt`. Schema exactamente según `data-model.md`.
+- [X] T017 [P] Crear DAOs en sus respectivas carpetas: `RoutineDao.kt`, `ExecutionDao.kt`, `OnboardingStateDao.kt`. Queries `@Query` exactamente según `data-model.md` sección "DAOs".
+- [X] T018 [P] Crear mappers `data/routine/RoutineMapper.kt` (`RoutineEntity + List<StepEntity> → Routine`) y `data/execution/ExecutionMapper.kt` (entity ↔ domain).
+- [X] T019 Crear `data/routine/db/RoutineSeeder.kt`: objeto con `seedAll(db: SupportSQLiteDatabase)` que inserta las 5 rutinas + sus 39 pasos efectivos (Caminata fusionada → 11 pasos) + 5 rows `routine_enabled_state` con Matutina=ON, resto=OFF. Datos exactos según `spec.md` sección "Las 5 rutinas".
+- [X] T020 Crear `data/db/CauceDatabase.kt`: `@Database(entities=[6], version=1) abstract class CauceDatabase : RoomDatabase()`, con `companion object` `build(context)` que usa `createDeviceProtectedStorageContext()` (ADR-016) y `addCallback(onCreate=seedAll)`.
 
 ### Data — Repository implementations
 
-- [ ] T021 Crear `data/routine/RoutineRepositoryImpl.kt` que implementa `RoutineRepository` con los DAOs. Combina queries de routine + steps + enabled state en `observeAllRoutines(): Flow<List<RoutineWithEnabled>>`.
-- [ ] T022 Crear `data/execution/ExecutionRepositoryImpl.kt` que implementa `ExecutionRepository` con state machine enforcement (lanza `IllegalStateException` en transiciones inválidas, según `contracts/execution-repository.md`). Incluye `requireValidTransition(from, to)`.
-- [ ] T023 Crear `data/onboarding/OnboardingRepositoryImpl.kt` que implementa `OnboardingRepository`.
-- [ ] T024 Crear `data/time/SystemClockProvider.kt` que implementa `ClockProvider.now() = Instant.now()`.
+- [X] T021 Crear `data/routine/RoutineRepositoryImpl.kt` que implementa `RoutineRepository` con los DAOs. Combina queries de routine + steps + enabled state en `observeAllRoutines(): Flow<List<RoutineWithEnabled>>`.
+- [X] T022 Crear `data/execution/ExecutionRepositoryImpl.kt` que implementa `ExecutionRepository` con state machine enforcement (lanza `IllegalStateException` en transiciones inválidas, según `contracts/execution-repository.md`). Incluye `requireValidTransition(from, to)`.
+- [X] T023 Crear `data/onboarding/OnboardingRepositoryImpl.kt` que implementa `OnboardingRepository`.
+- [X] T024 Crear `data/time/SystemClockProvider.kt` que implementa `ClockProvider.now() = Instant.now()`.
 
 ### Data — Scheduling base
 
-- [ ] T025 Crear `data/scheduling/AndroidRoutineScheduler.kt` que implementa `RoutineScheduler` con `AlarmManager.setAlarmClock`. Programa hasta 9 PendingIntents (5 trigger + 4 prewarning). Usa `RoutineAlarmIds.idFor` para `requestCode`. PendingIntents usan `FLAG_IMMUTABLE | FLAG_UPDATE_CURRENT | MODE_BACKGROUND_ACTIVITY_START_ALLOWED` (ADR-005, reuso de `core/PendingIntents.kt` existente).
+- [X] T025 Crear `data/scheduling/AndroidRoutineScheduler.kt` que implementa `RoutineScheduler` con `AlarmManager.setAlarmClock`. Programa hasta 9 PendingIntents (5 trigger + 4 prewarning). Usa `RoutineAlarmIds.idFor` para `requestCode`. PendingIntents usan `FLAG_IMMUTABLE | FLAG_UPDATE_CURRENT | MODE_BACKGROUND_ACTIVITY_START_ALLOWED` (ADR-005, reuso de `core/PendingIntents.kt` existente).
 
 ### DI
 
-- [ ] T026 Crear módulos Hilt nuevos: `di/DatabaseModule.kt` (provee `CauceDatabase`, todos los DAOs), `di/RoutineModule.kt` (binds `RoutineRepository`), `di/ExecutionModule.kt` (binds `ExecutionRepository`), `di/OnboardingModule.kt` (binds `OnboardingRepository`), `di/SchedulingModule.kt` (binds `RoutineScheduler`, `ClockProvider`). **No es [P]**: depende de T020 (CauceDatabase) + T021-T024 (repos impls) + T025 (scheduler impl) — los binds no compilan sin las clases concretas.
+- [X] T026 Crear módulos Hilt nuevos: `di/DatabaseModule.kt` (provee `CauceDatabase`, todos los DAOs), `di/RoutineModule.kt` (binds `RoutineRepository`), `di/ExecutionModule.kt` (binds `ExecutionRepository`), `di/OnboardingModule.kt` (binds `OnboardingRepository`), `di/SchedulingModule.kt` (binds `RoutineScheduler`, `ClockProvider`). **No es [P]**: depende de T020 (CauceDatabase) + T021-T024 (repos impls) + T025 (scheduler impl) — los binds no compilan sin las clases concretas.
 
 ### Notification channels
 
-- [ ] T027 En `CueApplication.kt` (`Application.onCreate`), crear los 4 nuevos canales de notificación al arrancar: `routines_running` (IMPORTANCE_LOW, ongoing del foreground), `routines_prewarning` (IMPORTANCE_DEFAULT), `routines_waiting` (IMPORTANCE_LOW), `routines_lost` (IMPORTANCE_LOW). Códigos exactos según ADR-017, ADR-018, y `contracts/prewarning-broadcast.md`.
+- [X] T027 En `CueApplication.kt` (`Application.onCreate`), crear los 4 nuevos canales de notificación al arrancar: `routines_running` (IMPORTANCE_LOW, ongoing del foreground), `routines_prewarning` (IMPORTANCE_DEFAULT), `routines_waiting` (IMPORTANCE_LOW), `routines_lost` (IMPORTANCE_LOW). Códigos exactos según ADR-017, ADR-018, y `contracts/prewarning-broadcast.md`.
 
 ### Cleanup verificación
 
-- [ ] T028 Manifest update aditivo + dependencias Gradle. (a) En `app/src/main/AndroidManifest.xml`: añadir declaración placeholder de `RoutineRunActivity` (será wired correctamente por T044 en US1). Añadir declaración de `BootCompletedReceiver` con `directBootAware=true` y filtros `BOOT_COMPLETED` + `LOCKED_BOOT_COMPLETED` (clase real se crea en T051). Confirmar `AlarmTriggerReceiver` sigue con `directBootAware=true`. Añadir `<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>` si falta. (b) En `gradle/libs.versions.toml` + `app/build.gradle.kts`: añadir `androidx.work:work-runtime-ktx` (version más reciente estable, ADR-017 para `OverlapTimeoutWorker`). (La eliminación de `AlarmRingActivity` del manifest ya se hizo en T002 atómicamente con su archivo.)
+- [X] T028 Manifest update aditivo + dependencias Gradle. (a) En `app/src/main/AndroidManifest.xml`: añadir declaración placeholder de `RoutineRunActivity` (será wired correctamente por T044 en US1). Añadir declaración de `BootCompletedReceiver` con `directBootAware=true` y filtros `BOOT_COMPLETED` + `LOCKED_BOOT_COMPLETED` (clase real se crea en T051). Confirmar `AlarmTriggerReceiver` sigue con `directBootAware=true`. Añadir `<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>` si falta. (b) En `gradle/libs.versions.toml` + `app/build.gradle.kts`: añadir `androidx.work:work-runtime-ktx` (version más reciente estable, ADR-017 para `OverlapTimeoutWorker`). (La eliminación de `AlarmRingActivity` del manifest ya se hizo en T002 atómicamente con su archivo.)
 - [~] T028a [P] Crear `presentation/routine/now/NowScreenStub.kt` y `NowScreenStubViewModel.kt`: composable placeholder mínimo que muestra el nombre "Cauce" + un mensaje "Ya está listo" + (si US3 ya existe) un botón "Lista de rutinas". Sin lógica de los 3 estados de "Ahora" — solo un destino válido para que `RoutineCompletedScreen` de US1 pueda navegar tras completar la rutina, sin requerir que US2 esté implementada. **Cuando US2 se implementa (T059), este stub se elimina y se reemplaza por `NowScreen.kt` real con sus 3 estados.** Constitution VI: este stub no se mantiene en paralelo con `NowScreen` — se borra en T059.
 
 **Checkpoint**: Foundation ready. US1-US6 pueden comenzar en paralelo si hay capacidad. **Recommendation: hacer US1 sólo primero como MVP antes de paralelizar otras**.

@@ -11,8 +11,15 @@ class CueApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         createAlarmRingChannel()
+        createRoutineChannels()
     }
 
+    /**
+     * Canal legacy de feature 001. La notificación silenciosa del foreground
+     * service mientras suena una alarma. En feature 002 el equivalente moderno
+     * es `routines_running`, pero conservamos el canal legacy hasta que T041
+     * (US1) reescriba el wiring del service.
+     */
     private fun createAlarmRingChannel() {
         val nm = getSystemService(NotificationManager::class.java)
         if (nm.getNotificationChannel(CHANNEL_ALARM_RING) != null) return
@@ -22,7 +29,7 @@ class CueApplication : Application() {
             "Alarma activa",
             NotificationManager.IMPORTANCE_LOW,
         ).apply {
-            description = "Notificación silenciosa requerida por el sistema mientras la alarma está sonando. El sonido y la pantalla full-screen los maneja la app aparte."
+            description = "Notificación silenciosa requerida por el sistema mientras la alarma está sonando."
             setSound(null, null)
             setBypassDnd(false)
             enableLights(false)
@@ -31,10 +38,81 @@ class CueApplication : Application() {
         nm.createNotificationChannel(channel)
     }
 
+    /**
+     * Canales de feature 002 (T027). Cuatro canales claros, separables por el
+     * usuario en Ajustes:
+     *
+     *  - `routines_running`: notif persistente del foreground service mientras
+     *    hay una rutina activa (ADR-018). IMPORTANCE_LOW.
+     *  - `routines_prewarning`: pre-aviso 10 min antes (FR-009). IMPORTANCE_DEFAULT.
+     *  - `routines_waiting`: rutina superpuesta esperando turno (ADR-017). IMPORTANCE_LOW.
+     *  - `routines_lost`: rutina que no entró por superposición prolongada. IMPORTANCE_LOW.
+     */
+    private fun createRoutineChannels() {
+        val nm = getSystemService(NotificationManager::class.java)
+
+        ensureChannel(
+            nm,
+            id = CHANNEL_ROUTINES_RUNNING,
+            nameRes = R.string.notif_channel_running_name,
+            descriptionRes = R.string.notif_channel_running_description,
+            importance = NotificationManager.IMPORTANCE_LOW,
+            silent = true,
+        )
+        ensureChannel(
+            nm,
+            id = CHANNEL_ROUTINES_PREWARNING,
+            nameRes = R.string.notif_channel_prewarning_name,
+            descriptionRes = R.string.notif_channel_prewarning_description,
+            importance = NotificationManager.IMPORTANCE_DEFAULT,
+            silent = false,
+        )
+        ensureChannel(
+            nm,
+            id = CHANNEL_ROUTINES_WAITING,
+            nameRes = R.string.notif_channel_waiting_name,
+            descriptionRes = R.string.notif_channel_waiting_description,
+            importance = NotificationManager.IMPORTANCE_LOW,
+            silent = true,
+        )
+        ensureChannel(
+            nm,
+            id = CHANNEL_ROUTINES_LOST,
+            nameRes = R.string.notif_channel_lost_name,
+            descriptionRes = R.string.notif_channel_lost_description,
+            importance = NotificationManager.IMPORTANCE_LOW,
+            silent = true,
+        )
+    }
+
+    private fun ensureChannel(
+        nm: NotificationManager,
+        id: String,
+        nameRes: Int,
+        descriptionRes: Int,
+        importance: Int,
+        silent: Boolean,
+    ) {
+        if (nm.getNotificationChannel(id) != null) return
+        val channel = NotificationChannel(id, getString(nameRes), importance).apply {
+            description = getString(descriptionRes)
+            if (silent) {
+                setSound(null, null)
+                enableVibration(false)
+                enableLights(false)
+            }
+        }
+        nm.createNotificationChannel(channel)
+    }
+
     companion object {
-        // ID v2 con IMPORTANCE_LOW. El canal v1 ("alarm_ring") queda en limbo si quedó creado
-        // en instalaciones previas, pero la app ya no lo usa. El usuario puede desactivarlo
-        // manualmente desde Ajustes si quiere — o simplemente desinstala/reinstala.
+        // Legacy de feature 001
         const val CHANNEL_ALARM_RING = "alarm_ring_v2"
+
+        // Feature 002 — canales nuevos
+        const val CHANNEL_ROUTINES_RUNNING = "routines_running"
+        const val CHANNEL_ROUTINES_PREWARNING = "routines_prewarning"
+        const val CHANNEL_ROUTINES_WAITING = "routines_waiting"
+        const val CHANNEL_ROUTINES_LOST = "routines_lost"
     }
 }

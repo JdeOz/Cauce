@@ -1,0 +1,41 @@
+package com.tioben08.cue.di
+
+import android.app.AlarmManager
+import android.content.Context
+import androidx.core.content.getSystemService
+import com.tioben08.cue.core.time.ClockProvider
+import com.tioben08.cue.data.scheduling.AndroidRoutineScheduler
+import com.tioben08.cue.data.time.SystemClockProvider
+import com.tioben08.cue.domain.scheduling.RoutineScheduler
+import dagger.Binds
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+object SchedulingProvidesModule {
+
+    @Provides
+    @Singleton
+    fun provideAlarmManager(@ApplicationContext context: Context): AlarmManager =
+        requireNotNull(context.getSystemService<AlarmManager>()) {
+            "AlarmManager no disponible — debería siempre estarlo en Android 14+."
+        }
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class SchedulingBindsModule {
+
+    @Binds
+    @Singleton
+    abstract fun bindClockProvider(impl: SystemClockProvider): ClockProvider
+
+    @Binds
+    @Singleton
+    abstract fun bindRoutineScheduler(impl: AndroidRoutineScheduler): RoutineScheduler
+}

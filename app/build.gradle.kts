@@ -98,6 +98,9 @@ dependencies {
   implementation(libs.androidx.room.ktx)
   ksp(libs.androidx.room.compiler)
 
+  // WorkManager (ADR-017: OverlapTimeoutWorker para superposición de rutinas)
+  implementation(libs.androidx.work.runtime.ktx)
+
   // Hilt testing (instrumented tests con @HiltAndroidTest)
   androidTestImplementation(libs.hilt.android.testing)
   kspAndroidTest(libs.hilt.compiler)
