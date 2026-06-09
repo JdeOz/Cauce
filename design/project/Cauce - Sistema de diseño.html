@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cauce — Sistema de diseño</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400;8..144,500;8..144,600;8..144,700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="app/tokens.css" />
+
+<style>
+  html, body { margin: 0; }
+  body {
+    background: #0a0b0a;
+    background-image: radial-gradient(1100px 600px at 85% -5%, rgba(132,219,154,.05), transparent 55%);
+    font-family: var(--md-font); color: var(--md-on-surface);
+    -webkit-font-smoothing: antialiased;
+  }
+  .material-symbols-outlined { visibility: hidden; }
+  .fonts-ready .material-symbols-outlined { visibility: visible; }
+
+  .ds-root { max-width: 1080px; margin: 0 auto; }
+
+  /* Header */
+  .ds-top {
+    position: sticky; top: 0; z-index: 30; backdrop-filter: blur(12px);
+    background: rgba(12,14,12,.82); border-bottom: 1px solid rgba(255,255,255,.06);
+    padding: 0 32px;
+  }
+  .ds-top-inner { display: flex; align-items: center; justify-content: space-between; padding: 18px 0 14px; gap: 16px; }
+  .ds-brand { font-size: 19px; font-weight: 600; letter-spacing: .2px; }
+  .ds-brand-sub { font-size: 12.5px; color: var(--md-on-surface-variant); margin-top: 2px; }
+  .ds-cta {
+    display: inline-flex; align-items: center; gap: 8px; text-decoration: none; white-space: nowrap;
+    background: var(--md-primary); color: var(--md-on-primary); font-weight: 500; font-size: 14px;
+    padding: 11px 20px; border-radius: 999px; transition: filter .15s;
+  }
+  .ds-cta:hover { filter: brightness(1.06); }
+  .ds-nav { display: flex; gap: 4px; flex-wrap: wrap; padding-bottom: 12px; }
+  .ds-nav a {
+    text-decoration: none; color: var(--md-on-surface-variant); font-size: 13px; font-weight: 500;
+    padding: 7px 14px; border-radius: 999px; transition: background .15s, color .15s;
+  }
+  .ds-nav a:hover { background: var(--md-surface-container); color: var(--md-on-surface); }
+
+  .ds-main { padding: 8px 32px 80px; }
+
+  /* Sections */
+  .ds-section { padding: 44px 0; border-bottom: 1px solid rgba(255,255,255,.05); scroll-margin-top: 130px; }
+  .ds-section-head { display: flex; gap: 18px; align-items: flex-start; margin-bottom: 28px; }
+  .ds-num {
+    font-size: 13px; font-weight: 700; letter-spacing: 1px; color: var(--md-primary);
+    border: 1px solid var(--md-outline-variant); border-radius: 8px; padding: 6px 10px; flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .ds-h2 { font-size: 27px; font-weight: 600; margin: 0; letter-spacing: .2px; }
+  .ds-desc { font-size: 15px; line-height: 23px; color: var(--md-on-surface-variant); margin: 8px 0 0; max-width: 720px; text-wrap: pretty; }
+
+  /* Cards grid */
+  .ds-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 720px) { .ds-grid { grid-template-columns: 1fr; } }
+  .ds-card {
+    background: var(--md-surface-container-low); border: 1px solid var(--md-outline-variant);
+    border-radius: 18px; padding: 22px; min-width: 0;
+  }
+  .ds-card-title { font-size: 13px; font-weight: 600; color: var(--md-on-surface-variant); margin-bottom: 18px; letter-spacing: .3px; }
+  .ds-card-note { font-size: 12.5px; line-height: 18px; color: var(--md-on-surface-variant); opacity: .85; margin-top: 16px; text-wrap: pretty; }
+
+  /* Swatches */
+  .ds-swatch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 480px) { .ds-swatch-grid { grid-template-columns: 1fr; } }
+  .ds-swatch { display: flex; align-items: center; gap: 12px; }
+  .ds-swatch-chip {
+    width: 52px; height: 52px; border-radius: 12px; flex-shrink: 0; display: flex; align-items: center;
+    justify-content: center; font-weight: 600; font-size: 16px; border: 1px solid rgba(255,255,255,.07);
+  }
+  .ds-swatch-name { font-size: 13.5px; font-weight: 500; }
+  .ds-swatch-token { font-size: 11px; color: var(--md-on-surface-variant); font-family: ui-monospace, Menlo, monospace; }
+  .ds-surf-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .ds-surf { text-align: center; }
+  .ds-surf-chip { width: 64px; height: 50px; border-radius: 10px; border: 1px solid var(--md-outline-variant); }
+  .ds-surf-name { font-size: 10.5px; color: var(--md-on-surface-variant); margin-top: 7px; max-width: 64px; line-height: 14px; }
+
+  /* Type */
+  .ds-type-list { display: flex; flex-direction: column; }
+  .ds-type-row { display: grid; grid-template-columns: 170px 1fr; gap: 20px; align-items: baseline; padding: 14px 0; border-top: 1px solid rgba(255,255,255,.05); }
+  .ds-type-row:first-child { border-top: none; }
+  .ds-type-label { font-size: 12px; color: var(--md-on-surface-variant); display: flex; flex-direction: column; gap: 3px; }
+  .ds-type-label code { font-size: 11px; opacity: .7; font-family: ui-monospace, Menlo, monospace; }
+  @media (max-width: 560px) { .ds-type-row { grid-template-columns: 1fr; gap: 6px; } }
+
+  /* Shape */
+  .ds-radii { display: flex; gap: 18px; flex-wrap: wrap; }
+  .ds-radius { text-align: center; }
+  .ds-radius-box { width: 60px; height: 60px; background: var(--md-primary-container); border: 1px solid var(--md-primary); }
+  .ds-radius-meta { margin-top: 8px; display: flex; flex-direction: column; }
+  .ds-radius-meta b { font-size: 12px; }
+  .ds-radius-meta span { font-size: 11px; color: var(--md-on-surface-variant); }
+  .ds-spacing { display: flex; flex-direction: column; gap: 12px; }
+  .ds-space-row { display: flex; align-items: center; gap: 14px; }
+  .ds-space-bar { height: 16px; border-radius: 4px; background: var(--md-tertiary); }
+  .ds-space-row span { font-size: 12.5px; color: var(--md-on-surface-variant); font-variant-numeric: tabular-nums; }
+
+  /* Buttons / shared layout helpers */
+  .ds-stack { display: flex; flex-direction: column; gap: 10px; max-width: 320px; }
+  .ds-row3 { display: flex; gap: 10px; align-items: center; }
+  .ds-center { display: flex; align-items: center; justify-content: center; }
+  .ds-mini-label { font-size: 12px; color: var(--md-on-surface-variant); margin-top: 8px; }
+
+  /* Principles */
+  .ds-principles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 760px) { .ds-principles { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 480px) { .ds-principles { grid-template-columns: 1fr; } }
+  .ds-principle { background: var(--md-surface-container-low); border: 1px solid var(--md-outline-variant); border-radius: 16px; padding: 20px; }
+  .ds-principle-ic { width: 44px; height: 44px; border-radius: 12px; background: var(--md-primary-container); display: flex; align-items: center; justify-content: center; }
+
+  .ds-footer { text-align: center; font-size: 12.5px; color: var(--md-on-surface-variant); padding: 44px 0 0; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve())
+    .then(() => document.documentElement.classList.add('fonts-ready'));
+  setTimeout(() => document.documentElement.classList.add('fonts-ready'), 1500);
+</script>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script src="app/data.js"></script>
+<script type="text/babel" src="app/components.jsx"></script>
+<script type="text/babel" src="app/design-system.jsx"></script>
+</body>
+</html>

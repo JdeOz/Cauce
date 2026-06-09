@@ -1,0 +1,92 @@
+/* ───────────────────────────────────────────────────────────
+   Cauce — Tokens Material 3 (esquema oscuro, semilla verde)
+   Material You / dynamic color — valores tonales derivados de
+   una semilla verde. En la app real provienen de colorScheme.*
+   ─────────────────────────────────────────────────────────── */
+:root {
+  /* Primary */
+  --md-primary: #84db9a;
+  --md-on-primary: #00391f;
+  --md-primary-container: #00522f;
+  --md-on-primary-container: #a0f7b5;
+
+  /* Secondary */
+  --md-secondary: #b8ccb7;
+  --md-on-secondary: #233425;
+  --md-secondary-container: #394b3a;
+  --md-on-secondary-container: #d4e8d2;
+
+  /* Tertiary (acento teal) */
+  --md-tertiary: #a0ced8;
+  --md-on-tertiary: #00363e;
+  --md-tertiary-container: #1e4d55;
+  --md-on-tertiary-container: #bcebf4;
+
+  /* Error */
+  --md-error: #ffb4ab;
+  --md-on-error: #690005;
+  --md-error-container: #93000a;
+  --md-on-error-container: #ffdad6;
+
+  /* Neutrales / superficies */
+  --md-surface: #0f140f;
+  --md-on-surface: #e0e4db;
+  --md-on-surface-variant: #bfc9bd;
+  --md-outline: #899489;
+  --md-outline-variant: #404a40;
+
+  --md-surface-dim: #0f140f;
+  --md-surface-bright: #353a33;
+  --md-surface-container-lowest: #090f0a;
+  --md-surface-container-low: #171d17;
+  --md-surface-container: #1b211b;
+  --md-surface-container-high: #262c25;
+  --md-surface-container-highest: #303630;
+
+  --md-inverse-surface: #e0e4db;
+  --md-inverse-on-surface: #2d322c;
+  --md-scrim: #000000;
+
+  /* Formas (corner radius M3) */
+  --md-r-xs: 4px;
+  --md-r-sm: 8px;
+  --md-r-md: 12px;
+  --md-r-lg: 16px;
+  --md-r-xl: 28px;
+  --md-r-full: 999px;
+
+  /* Tipografía */
+  --md-font: 'Roboto Flex', 'Roboto', system-ui, sans-serif;
+
+  /* Elevaciones (sombras M3 dark) */
+  --md-elev-1: 0 1px 3px 1px rgba(0,0,0,.45), 0 1px 2px rgba(0,0,0,.5);
+  --md-elev-2: 0 2px 6px 2px rgba(0,0,0,.45), 0 1px 2px rgba(0,0,0,.5);
+  --md-elev-3: 0 4px 8px 3px rgba(0,0,0,.45), 0 1px 3px rgba(0,0,0,.5);
+}
+
+* { box-sizing: border-box; }
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  user-select: none;
+}
+.material-symbols-outlined.fill {
+  font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+/* Tipografía Material 3 — clases utilitarias */
+.t-display-l { font-size: 57px; line-height: 64px; font-weight: 400; letter-spacing: -.25px; }
+.t-display-m { font-size: 45px; line-height: 52px; font-weight: 400; }
+.t-display-s { font-size: 36px; line-height: 44px; font-weight: 400; }
+.t-headline-l { font-size: 32px; line-height: 40px; font-weight: 400; }
+.t-headline-m { font-size: 28px; line-height: 36px; font-weight: 400; }
+.t-headline-s { font-size: 24px; line-height: 32px; font-weight: 400; }
+.t-title-l { font-size: 22px; line-height: 28px; font-weight: 400; }
+.t-title-m { font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: .15px; }
+.t-title-s { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: .1px; }
+.t-body-l { font-size: 16px; line-height: 24px; font-weight: 400; letter-spacing: .5px; }
+.t-body-m { font-size: 14px; line-height: 20px; font-weight: 400; letter-spacing: .25px; }
+.t-body-s { font-size: 12px; line-height: 16px; font-weight: 400; letter-spacing: .4px; }
+.t-label-l { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: .1px; }
+.t-label-m { font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: .5px; }
+.t-label-s { font-size: 11px; line-height: 16px; font-weight: 500; letter-spacing: .5px; }

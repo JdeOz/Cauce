@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cauce — Prototipo</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400;8..144,500;8..144,600;8..144,700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="app/tokens.css" />
+
+<style>
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: #0a0b0a;
+    background-image: radial-gradient(1200px 700px at 78% -10%, rgba(132,219,154,.06), transparent 60%);
+    font-family: var(--md-font);
+    color: var(--md-on-surface);
+    -webkit-font-smoothing: antialiased;
+  }
+  .stage {
+    display: flex; min-height: 100vh; align-items: stretch;
+  }
+  .phone-pane {
+    flex: 1; display: flex; align-items: flex-start; justify-content: center;
+    padding: 24px; min-width: 0;
+  }
+  @media (max-width: 980px) {
+    .stage { flex-direction: column; align-items: center; }
+  }
+
+  /* ── Panel de control ── */
+  .control-panel {
+    width: 420px; flex-shrink: 0; box-sizing: border-box;
+    padding: 28px 26px; border-left: 1px solid rgba(255,255,255,.06);
+    background: #101210;
+    display: flex; flex-direction: column;
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  }
+  @media (max-width: 980px) {
+    .control-panel { width: 100%; position: static; height: auto; border-left: none; border-top: 1px solid rgba(255,255,255,.06); }
+  }
+  .cp-head { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
+  .cp-title { font-size: 22px; font-weight: 600; letter-spacing: .3px; color: var(--md-on-surface); }
+  .cp-sub { font-size: 13px; color: var(--md-on-surface-variant); margin-top: 2px; }
+  .cp-section-label {
+    font-size: 11px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase;
+    color: var(--md-on-surface-variant); margin-bottom: 12px;
+  }
+  .cp-list { display: flex; flex-direction: column; gap: 6px; }
+  .cp-btn {
+    display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
+    padding: 13px 16px; border-radius: var(--md-r-md); cursor: pointer;
+    border: 1px solid transparent; background: var(--md-surface-container-low);
+    color: var(--md-on-surface-variant); font-family: var(--md-font); font-size: 15px;
+    transition: background .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .cp-btn:hover { background: var(--md-surface-container); color: var(--md-on-surface); }
+  .cp-btn.active {
+    background: var(--md-primary-container); color: var(--md-on-primary-container);
+    border-color: transparent;
+  }
+  .cp-btn .cp-check { margin-left: auto; font-size: 20px; }
+  .cp-slider {
+    width: 100%; -webkit-appearance: none; appearance: none; height: 6px; border-radius: 3px;
+    background: var(--md-surface-container-highest); outline: none; margin: 2px 0 10px;
+  }
+  .cp-slider::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--md-primary); cursor: pointer; border: 3px solid #101210;
+    box-shadow: 0 0 0 1px var(--md-primary);
+  }
+  .cp-slider::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--md-primary); cursor: pointer; border: none; }
+  .cp-hint { font-size: 12.5px; line-height: 18px; color: var(--md-on-surface-variant); opacity: .8; }
+  .cp-foot { margin-top: auto; padding-top: 24px; }
+  .cp-link {
+    display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+    color: var(--md-primary); font-size: 14px; font-weight: 500;
+    padding: 10px 14px; border-radius: var(--md-r-full); border: 1px solid var(--md-outline-variant);
+    transition: background .15s ease;
+  }
+  .cp-link:hover { background: var(--md-surface-container-low); }
+
+  /* ── Animaciones (calmadas) ── */
+  @keyframes caucePulse {
+    0% { transform: scale(1); opacity: .5; }
+    70% { transform: scale(2.6); opacity: 0; }
+    100% { transform: scale(2.6); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .screen-anim { animation: screenIn .42s cubic-bezier(.2,.7,.2,1) both; }
+    .cauce-pop { animation: popIn .5s cubic-bezier(.2,.8,.2,1.1) both; }
+    .cauce-toast { animation: toastIn .3s ease both; }
+  }
+  @keyframes screenIn { from { transform: translateY(10px); } to { transform: translateY(0); } }
+  @keyframes popIn { 0% { transform: scale(.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  .cauce-scroll::-webkit-scrollbar { width: 0; }
+  .cauce-scroll { scrollbar-width: none; }
+
+  /* Evita el flash de ligaduras como texto antes de cargar la fuente de iconos */
+  .material-symbols-outlined { visibility: hidden; }
+  .fonts-ready .material-symbols-outlined { visibility: visible; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve())
+    .then(() => document.documentElement.classList.add('fonts-ready'));
+  setTimeout(() => document.documentElement.classList.add('fonts-ready'), 1500);
+</script>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script src="app/data.js"></script>
+<script type="text/babel" src="app/components.jsx"></script>
+<script type="text/babel" src="app/screens-now.jsx"></script>
+<script type="text/babel" src="app/screens-lists.jsx"></script>
+<script type="text/babel" src="app/onboarding.jsx"></script>
+<script type="text/babel" src="app/main.jsx"></script>
+</body>
+</html>
