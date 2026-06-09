@@ -6,7 +6,7 @@ Resolución de las 9 decisiones técnicas no triviales que surgen al transformar
 
 ## R1 — Modelado de las 5 rutinas hardcoded
 
-**Decisión**: Las 5 rutinas y sus 41 pasos se persisten en Room (tablas `routines` y `steps`), seedeadas en una **Room migration v1 → v1** (initial seed dentro del callback `onCreate` del `RoomDatabase`). El estado on/off de cada rutina vive en una tabla separada `routine_enabled_state` (1 row por rutina, default solo Matutina ON). Ver **ADR-014**.
+**Decisión**: Las 5 rutinas y sus 39 pasos efectivos se persisten en Room (tablas `routines` y `steps`), seedeadas en una **Room migration v1 → v1** (initial seed dentro del callback `onCreate` del `RoomDatabase`). El estado on/off de cada rutina vive en una tabla separada `routine_enabled_state` (1 row por rutina, default solo Matutina ON). Ver **ADR-014**.
 
 **Rationale**:
 

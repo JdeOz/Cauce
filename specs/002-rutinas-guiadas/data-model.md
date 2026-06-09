@@ -28,7 +28,7 @@ Todos los IDs de dominio son **value classes** (`RoutineId(value: Long)`, `StepI
 
 Seedeada en `RoomDatabase.Callback.onCreate()` con `RoutineSeeder.seedAll(db)`.
 
-### `steps` (catálogo — 41 rows fijos)
+### `steps` (catálogo — 39 rows fijos)
 
 | Columna | Tipo | Notas |
 |---|---|---|
@@ -329,7 +329,7 @@ interface OnboardingStateDao {
 
 ## Data volume y retención
 
-- **5 rutinas + 41 pasos fijos** → ~46 rows totales en catálogo, jamás cambian post-seed.
+- **5 rutinas + 39 pasos fijos** → ~44 rows totales en catálogo, jamás cambian post-seed.
 - **5 rows configuración** → invariantes.
 - **0..5 routine_executions** por día. La feature NO mantiene historial: al cruzar la medianoche, las executions del día anterior se **borran** (un job nocturno simple `BroadcastReceiver` en `ACTION_DATE_CHANGED`, o lazy check al primer `getCurrentRoutineUseCase()` del nuevo día). Esto está alineado con "sin streaks, sin stats" — el día anterior no importa para la UI; lo que importa es hoy y mañana.
 

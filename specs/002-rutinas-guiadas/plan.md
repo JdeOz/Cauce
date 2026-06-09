@@ -19,6 +19,7 @@ Cauce es una app personal Android que funciona como **función ejecutiva externa
 - Navigation 3 (androidx.navigation3 1.1.0) — ADR-009
 - Hilt 2.59.2 con KSP 2.3.8 — ADR-007
 - Room 2.7.2 — ADR-008 (primer uso real en este proyecto; feature 001 lo cableó sin entidades)
+- WorkManager (`androidx.work:work-runtime-ktx`) — ADR-017 (timeouts no-exactos de superposición; sobrevive a kill y reboot)
 - Coroutines + Flow
 - `android.media.MediaPlayer` — ADR-006 (prohibido ExoPlayer para ringtones)
 - `AlarmManager.setAlarmClock` — ADR-001
@@ -48,7 +49,7 @@ Cauce es una app personal Android que funciona como **función ejecutiva externa
 - `DismissMethod` sealed interface (ADR-010) intacta — esta feature solo usa `ButtonDismiss` pero la abstracción se mantiene para QrScan/MathProblem futuros.
 
 **Scale/Scope**:
-- 5 rutinas, 41 pasos totales (12+4+11+4+8+2 opcional, considerando Caminata fusionada).
+- 5 rutinas, 39 pasos efectivos totales (12 matutina + 4 mediodía + 11 caminata + 4 cena + 8 nocturna; "Volver a casa" de Caminata fusionado con paso anterior).
 - 6 pantallas Compose + 1 Activity full-screen.
 - Hasta 10 alarmas programadas simultáneamente (5 disparos + 4 pre-avisos; matutina no tiene pre-aviso).
 - 1 usuario único (sin multi-tenancy).
@@ -270,7 +271,7 @@ Generado en `research.md`. 9 decisiones técnicas resueltas:
 Ver `data-model.md` para detalle completo. Resumen:
 
 - **Routine** (5 rows fijos, seeded en migration)
-- **Step** (41 rows fijos, seeded en migration)
+- **Step** (39 rows fijos, seeded en migration)
 - **RoutineEnabledState** (5 rows; switch on/off por rutina, persistido)
 - **RoutineExecution** (0..N rows; una por disparo del día, se sobrescribe al pasar el día)
 - **StepExecution** (N rows; uno por paso ejecutado dentro de una execution)

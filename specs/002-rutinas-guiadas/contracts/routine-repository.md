@@ -106,7 +106,7 @@ Esta separación honra el principio de Single Responsibility: el repository solo
 ## Testabilidad
 
 - **Unit tests JVM**: `FakeRoutineRepository` implementa la interfaz con un `MutableStateFlow<List<RoutineWithEnabled>>` para emisiones programables. Sin Android.
-- **Integration tests instrumentados**: `RoutineRepositoryImpl` se prueba con una `RoomDatabase.Builder.inMemoryDatabaseBuilder()` + el `RoutineSeeder` real. Verifica que el seed deja 5 rutinas con 41 pasos.
+- **Integration tests instrumentados**: `RoutineRepositoryImpl` se prueba con una `RoomDatabase.Builder.inMemoryDatabaseBuilder()` + el `RoutineSeeder` real. Verifica que el seed deja 5 rutinas con 39 pasos efectivos.
 
 ## Errores
 
