@@ -117,7 +117,7 @@ description: "Task list for Feature 002 — Rutinas guiadas (MVP Cauce)"
 
 ### Implementation for User Story 1
 
-- [ ] T038 [P] [US1] Crear UseCases en `domain/usecases/`: `ShouldFireRoutineNowUseCase.kt`, `StartRoutineUseCase.kt`, `AdvanceStepUseCase.kt`, `SkipStepUseCase.kt`, `PostponeStepUseCase.kt`, `CompleteRoutineUseCase.kt`, `AbandonRoutineUseCase.kt`. Cada uno con `suspend fun execute(...)`.
+- [X] T038 [P] [US1] Crear UseCases en `domain/usecases/`: `ShouldFireRoutineNowUseCase.kt`, `StartRoutineUseCase.kt`, `AdvanceStepUseCase.kt`, `SkipStepUseCase.kt`, `PostponeStepUseCase.kt`, `CompleteRoutineUseCase.kt`, `AbandonRoutineUseCase.kt`. Cada uno con `suspend fun execute(...)`.
 - [ ] T039 [US1] Extender `data/scheduler/AlarmActions.kt`: añadir `ACTION_ROUTINE_TRIGGER`, `ACTION_PREWARNING`, `EXTRA_ROUTINE_ID`, `EXTRA_TRIGGERED_AT` (constantes según `contracts/routine-trigger-broadcast.md`).
 - [ ] T040 [US1] Extender `data/scheduler/AlarmTriggerReceiver.kt`: añadir `handleRoutineTrigger` y `handlePrewarning`. Inyectar `ShouldFireRoutineNowUseCase` y `NotifyPrewarningUseCase` (este último de Polish, stub temporal). Actualizar `<intent-filter>` en manifest.
 - [ ] T041 [US1] Actualizar `data/ringer/AlarmRingService.kt` (heredado de feature 001): cambiar a recibir `ACTION_START_ROUTINE` con `EXTRA_ROUTINE_ID`. Cuando recibe el intent: si hay execution Running, crear WaitingTurn (US3+); si no, crear Running, arrancar foreground con `RoutineForegroundNotification`, llamar a `AlarmRinger.start()`, lanzar `RoutineRunActivity` vía PendingIntent con BAL opt-in. Eliminar la lógica antigua de TEST_ALARM si ya no aplica (Constitution VI).
