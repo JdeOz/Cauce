@@ -14,7 +14,7 @@ import com.tioben08.cue.CueApplication
 import com.tioben08.cue.R
 import com.tioben08.cue.core.PendingIntents
 import com.tioben08.cue.data.scheduler.AlarmActions
-import com.tioben08.cue.presentation.alarm.ring.AlarmRingActivity
+import com.tioben08.cue.MainActivity
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -67,7 +67,7 @@ class AlarmRingService : Service() {
         )
         vibrator.vibrate(effect)
 
-        val activityIntent = Intent(this, AlarmRingActivity::class.java).apply {
+        val activityIntent = Intent(this, MainActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             putExtra(AlarmActions.EXTRA_ALARM_LABEL, label)
             putExtra(AlarmActions.EXTRA_DISMISS_METHOD_KIND, dismissKind)
@@ -103,7 +103,7 @@ class AlarmRingService : Service() {
         val openActivityPi = PendingIntents.activity(
             context = this,
             requestCode = NOTIF_REQUEST_CODE,
-            intent = Intent(this, AlarmRingActivity::class.java)
+            intent = Intent(this, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         )
         return NotificationCompat.Builder(this, CueApplication.CHANNEL_ALARM_RING)

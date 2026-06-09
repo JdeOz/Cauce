@@ -58,16 +58,6 @@
             </intent-filter>
         </activity>
 
-        <activity
-            android:name=".presentation.alarm.ring.AlarmRingActivity"
-            android:launchMode="singleInstance"
-            android:taskAffinity=""
-            android:excludeFromRecents="true"
-            android:showWhenLocked="true"
-            android:turnScreenOn="true"
-            android:exported="false"
-            android:theme="@style/Theme.Cue.Fullscreen" />
-
         <service
             android:name=".data.ringer.AlarmRingService"
             android:exported="false"

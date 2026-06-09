@@ -1,3 +1,143 @@
 <resources>
-    <string name="app_name">Cue</string>
+    <!-- App -->
+    <string name="app_name">Cauce</string>
+
+    <!-- Nombres de rutinas -->
+    <string name="routine_matutina">Matutina</string>
+    <string name="routine_mediodia">Mediodía</string>
+    <string name="routine_caminata">Caminata</string>
+    <string name="routine_cena">Cena</string>
+    <string name="routine_nocturna">Nocturna</string>
+
+    <!-- Acciones de paso -->
+    <string name="step_action_done">Ya lo hice</string>
+    <string name="step_action_postpone">Posponer paso</string>
+    <string name="step_action_skip">Saltar paso</string>
+    <string name="postpone_5min">+5 min</string>
+    <string name="postpone_10min">+10 min</string>
+
+    <!-- Indicadores -->
+    <string name="step_indicator">Paso %1$d de %2$d</string>
+    <string name="step_optional_badge">Opcional</string>
+
+    <!-- Rutina completada -->
+    <string name="routine_completed_title">Rutina %1$s completa</string>
+    <string name="routine_completed_summary">%1$d completados · %2$d saltados\nDuración real %3$s · estimada %4$s</string>
+    <string name="close">Cerrar</string>
+
+    <!-- Pantalla "Ahora" -->
+    <string name="now_free_time">Tiempo libre</string>
+    <string name="now_day_complete">Día completo</string>
+    <string name="now_next_today">Próximas hoy</string>
+    <string name="now_next_tomorrow">Próxima: %1$s a las %2$s</string>
+    <string name="now_no_routines_active">No hay rutinas activadas</string>
+    <string name="now_no_routines_hint">Ve a Lista para activar alguna</string>
+    <string name="now_view_all_routines">Ver todas las rutinas</string>
+    <string name="now_view_day">Ver día completo</string>
+
+    <!-- Lista de rutinas -->
+    <string name="list_title">Mis rutinas</string>
+    <string name="list_card_steps">%1$d pasos</string>
+    <string name="list_card_duration">≈ %1$s</string>
+
+    <!-- Detalle de rutina -->
+    <string name="detail_total_duration">Duración total</string>
+    <string name="detail_steps_count">Pasos</string>
+    <string name="detail_starts_at">Empieza a las</string>
+
+    <!-- Vista del día -->
+    <string name="day_title">Día completo</string>
+    <string name="day_now_marker">Ahora</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_welcome_title">Cauce</string>
+    <string name="onboarding_welcome_body">Rutinas guiadas que se encienden a su hora y te llevan paso a paso. Sin presión, solo guía.</string>
+    <string name="onboarding_welcome_continue">Continuar</string>
+
+    <string name="onboarding_permissions_title">Para que funcione</string>
+    <string name="onboarding_permissions_body">Cauce necesita avisarte y abrirse encima de otras apps cuando llega la hora de una rutina.</string>
+    <string name="onboarding_permissions_grant">Otorgar permisos</string>
+    <string name="onboarding_permissions_skip">Después</string>
+    <string name="onboarding_permissions_hyperos_section">Configurar HyperOS</string>
+    <string name="onboarding_permissions_hyperos_hint">Tu dispositivo necesita unos ajustes extra para que las rutinas no se silencien en segundo plano.</string>
+    <string name="onboarding_permissions_hyperos_open">Abrir checklist HyperOS</string>
+
+    <string name="onboarding_start_small_title">Empieza con poco</string>
+    <string name="onboarding_start_small_body">Solo la rutina matutina está activada por ahora. Las demás están en Lista de rutinas cuando quieras añadirlas.</string>
+    <string name="onboarding_start_small_finish">Entendido, empezar</string>
+
+    <!-- Canales de notificación -->
+    <string name="notif_channel_running_name">Rutina en curso</string>
+    <string name="notif_channel_running_description">Muestra el paso actual mientras hay una rutina activa.</string>
+    <string name="notif_channel_prewarning_name">Pre-avisos de rutinas</string>
+    <string name="notif_channel_prewarning_description">Aviso 10 min antes de cada rutina del día.</string>
+    <string name="notif_channel_waiting_name">Rutinas esperando</string>
+    <string name="notif_channel_waiting_description">Aviso cuando una rutina queda esperando porque hay otra abierta.</string>
+    <string name="notif_channel_lost_name">Rutinas no entradas</string>
+    <string name="notif_channel_lost_description">Aviso cuando una rutina no entró por superposición.</string>
+
+    <!-- Textos de notificaciones -->
+    <string name="notif_running_text">Paso %1$d de %2$d: %3$s</string>
+    <string name="notif_running_big_text">%1$s\n%2$s restante</string>
+    <string name="notif_prewarning_title">En 10 min empieza %1$s</string>
+    <string name="notif_prewarning_text">Toca para abrir Cauce.</string>
+    <string name="notif_waiting_title">%1$s esperando</string>
+    <string name="notif_waiting_text">Termina o cierra la actual.</string>
+    <string name="notif_lost_title">%1$s no entró hoy</string>
+    <string name="notif_lost_text">Mañana vuelve a su hora.</string>
+    <string name="notif_postpone_title">Retomar %1$s</string>
+    <string name="notif_postpone_text">Estabas en: %1$s</string>
+
+    <!-- Pasos: Matutina (12) -->
+    <string name="step_matutina_1">Levantarme</string>
+    <string name="step_matutina_2">Lavar cara</string>
+    <string name="step_matutina_3">Lavar dientes</string>
+    <string name="step_matutina_4">Desodorante</string>
+    <string name="step_matutina_5">Bloqueador SPF 50</string>
+    <string name="step_matutina_6">Cambiarme</string>
+    <string name="step_matutina_7">Vaso de agua 500 ml</string>
+    <string name="step_matutina_8">Paseo con el perro 20–30 min</string>
+    <string name="step_matutina_9">Comida y agua del perro</string>
+    <string name="step_matutina_10">Mini-estiramientos posturales 5 min</string>
+    <string name="step_matutina_11">Servir desayuno</string>
+    <string name="step_matutina_12">Comer desayuno</string>
+
+    <!-- Pasos: Mediodía (4) -->
+    <string name="step_mediodia_1">Pausar PC</string>
+    <string name="step_mediodia_2">Vaso de agua 500 ml</string>
+    <string name="step_mediodia_3">Servir/calentar almuerzo</string>
+    <string name="step_mediodia_4">Comer almuerzo</string>
+
+    <!-- Pasos: Caminata (11 — "Volver a casa" fusionado con paso anterior) -->
+    <string name="step_caminata_1">Ropa cómoda / zapatillas</string>
+    <string name="step_caminata_2">Sacar al perro a paseo corto</string>
+    <string name="step_caminata_3">Volver, agua para el perro</string>
+    <string name="step_caminata_4">Audífonos y celular cargado</string>
+    <string name="step_caminata_5">Vaso de agua 300 ml</string>
+    <string name="step_caminata_6">Salir a caminar</string>
+    <string name="step_caminata_7">Vaso de agua 300 ml</string>
+    <string name="step_caminata_8">Estiramientos de piernas 5 min</string>
+    <string name="step_caminata_9">Ducha tibia</string>
+    <string name="step_caminata_10">Ropa cómoda</string>
+    <string name="step_caminata_11">Desodorante</string>
+
+    <!-- Pasos: Cena (4) -->
+    <string name="step_cena_1">Comida del perro</string>
+    <string name="step_cena_2">Vaso de agua 500 ml</string>
+    <string name="step_cena_3">Preparar cena</string>
+    <string name="step_cena_4">Comer cena</string>
+
+    <!-- Pasos: Nocturna (8) -->
+    <string name="step_nocturna_1">Paseo nocturno del perro</string>
+    <string name="step_nocturna_2">Mini-estiramientos posturales</string>
+    <string name="step_nocturna_3">Hilo dental</string>
+    <string name="step_nocturna_4">Lavar dientes</string>
+    <string name="step_nocturna_5">Lavar cara</string>
+    <string name="step_nocturna_6">Celular fuera del cuarto</string>
+    <string name="step_nocturna_7">Audiolibro o podcast</string>
+    <string name="step_nocturna_8">Dormir</string>
+
+    <!-- Stub home temporal (T028a, reemplazado por NowScreen en T059) -->
+    <string name="now_stub_title">Cauce</string>
+    <string name="now_stub_body">Ya está listo</string>
 </resources>

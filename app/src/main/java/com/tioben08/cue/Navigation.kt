@@ -6,7 +6,7 @@ import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
-import com.tioben08.cue.presentation.alarm.main.MainScreen
+import com.tioben08.cue.presentation.routine.now.NowScreenStub
 
 @Composable
 fun MainNavigation() {
@@ -17,7 +17,7 @@ fun MainNavigation() {
         onBack = { backStack.removeLastOrNull() },
         entryProvider = entryProvider {
             entry<Main> {
-                MainScreen(modifier = Modifier.safeDrawingPadding())
+                NowScreenStub(modifier = Modifier.safeDrawingPadding())
             }
         },
     )

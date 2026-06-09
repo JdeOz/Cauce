@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Placeholder estilizado para imágenes demostrativas de pasos (estiramientos).
+    En esta feature MVP, los 8 archivos `ic_stretch_*.xml` son idénticos a este;
+    una feature futura los puede reemplazar individualmente con vectores reales
+    sin tocar código de UI (el mapeo está en domain/routine/DemonstrationImage.kt).
+
+    Usa colores neutros con alpha para integrarse con cualquier theme dynamic.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+
+    <!-- Fondo redondeado, neutro con alpha bajo -->
+    <path
+        android:pathData="M4,8 H44 A4,4 0 0 1 48,12 V36 A4,4 0 0 1 44,40 H4 A4,4 0 0 1 0,36 V12 A4,4 0 0 1 4,8 Z"
+        android:fillColor="#26FFFFFF" />
+
+    <!-- Rayas diagonales sutiles que dan textura sin dibujar la pose real -->
+    <path
+        android:pathData="M2,12 L46,38"
+        android:strokeColor="#4DFFFFFF"
+        android:strokeWidth="0.5" />
+    <path
+        android:pathData="M2,16 L46,42"
+        android:strokeColor="#4DFFFFFF"
+        android:strokeWidth="0.5" />
+    <path
+        android:pathData="M2,20 L46,46"
+        android:strokeColor="#4DFFFFFF"
+        android:strokeWidth="0.5" />
+
+    <!-- Marco discreto que delimita la zona del placeholder -->
+    <path
+        android:pathData="M4,8 H44 A4,4 0 0 1 48,12 V36 A4,4 0 0 1 44,40 H4 A4,4 0 0 1 0,36 V12 A4,4 0 0 1 4,8 Z"
+        android:strokeColor="#80FFFFFF"
+        android:strokeWidth="0.8"
+        android:fillColor="@android:color/transparent" />
+
+</vector>
