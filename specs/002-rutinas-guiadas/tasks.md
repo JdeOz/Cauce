@@ -194,19 +194,19 @@ description: "Task list for Feature 002 — Rutinas guiadas (MVP Cauce)"
 
 ### Tests for User Story 4
 
-- [ ] T070 [P] [US4] Unit test `domain/usecases/CompleteOnboardingUseCaseTest.kt`.
+- [X] T070 [P] [US4] Unit test `domain/usecases/CompleteOnboardingUseCaseTest.kt`.
 - [ ] T071 [P] [US4] Unit test `presentation/onboarding/OnboardingViewModelTest.kt`.
 - [ ] T072 [P] [US4] Instrumentado `androidTest/.../presentation/onboarding/OnboardingNavigationTest.kt` — verifica nav 6.1 → 6.2 → 6.3, back desde HyperOS vuelve a 6.2, "Después" salta 6.2 entera.
 - [ ] T073 [P] [US4] Instrumentado `androidTest/.../presentation/onboarding/PermissionsScreenTest.kt` — verifica las dos secciones (runtime + HyperOS) y la botonera.
 
 ### Implementation for User Story 4
 
-- [ ] T074 [P] [US4] Crear UseCase `domain/usecases/CompleteOnboardingUseCase.kt`.
-- [ ] T075 [P] [US4] Crear `presentation/onboarding/OnboardingViewModel.kt` (scope al subgraph onboarding).
-- [ ] T076 [P] [US4] Crear `presentation/onboarding/WelcomeScreen.kt` y `presentation/onboarding/StartSmallScreen.kt`.
-- [ ] T077 [US4] Crear `presentation/onboarding/PermissionsScreen.kt`: dos secciones secuenciales (runtime requests + sección "Configurar HyperOS" con botón). `ActivityResultContracts.RequestMultiplePermissions` para runtime. Botón HyperOS → `navController.navigate("permissions/hyperos")`.
-- [ ] T078 [US4] Crear `presentation/onboarding/OnboardingNavigation.kt`: nested NavGraph dentro de la app main NavGraph (route "onboarding") con destinos: welcome, permissions, permissions/hyperos (reusa `HyperOsPermissionsScreen` de feature 001), start_small. ADR-019.
-- [ ] T079 [US4] Integrar onboarding en MainActivity / NavGraph principal: si `OnboardingState.isCompleted == false`, start destination = "onboarding"; else "now". Al completar, set isCompleted=true y popUpTo("onboarding") inclusive=true.
+- [X] T074 [P] [US4] Crear UseCase `domain/usecases/CompleteOnboardingUseCase.kt`.
+- [X] T075 [P] [US4] Crear `presentation/onboarding/OnboardingViewModel.kt` (scope al subgraph onboarding).
+- [X] T076 [P] [US4] Crear `presentation/onboarding/WelcomeScreen.kt` y `presentation/onboarding/StartSmallScreen.kt`.
+- [X] T077 [US4] Crear `presentation/onboarding/PermissionsScreen.kt`: dos secciones secuenciales (runtime requests + sección "Configurar HyperOS" con botón). `ActivityResultContracts.RequestMultiplePermissions` para runtime. Botón HyperOS → `navController.navigate("permissions/hyperos")`.
+- [X] T078 [US4] Crear `presentation/onboarding/OnboardingNavigation.kt`: nested NavGraph dentro de la app main NavGraph (route "onboarding") con destinos: welcome, permissions, permissions/hyperos (reusa `HyperOsPermissionsScreen` de feature 001), start_small. ADR-019.
+- [X] T079 [US4] Integrar onboarding en MainActivity / NavGraph principal: si `OnboardingState.isCompleted == false`, start destination = "onboarding"; else "now". Al completar, set isCompleted=true y popUpTo("onboarding") inclusive=true.
 
 **Checkpoint US4**: primera vez completa, app usable post-onboarding.
 
