@@ -10,6 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
+import com.tioben08.cue.presentation.routine.day.DayTimelineScreen
+import com.tioben08.cue.presentation.routine.detail.RoutineDetailScreen
 import com.tioben08.cue.presentation.routine.list.RoutineListScreen
 import com.tioben08.cue.presentation.routine.now.NowScreen
 
@@ -38,13 +40,18 @@ fun MainNavigation() {
                     onOpenDetail = { id -> backStack.add(RoutineDetail(id.value)) },
                 )
             }
-            entry<RoutineDetail> { key ->
-                // T088-T089 (US6): RoutineDetailScreen — placeholder por ahora.
-                PlaceholderEntry(label = "Detalle rutina #${key.routineId}")
+            entry<RoutineDetail> { _ ->
+                RoutineDetailScreen(
+                    onBack = { backStack.removeLastOrNull() },
+                    modifier = Modifier.safeDrawingPadding(),
+                )
             }
             entry<DayTimeline> {
-                // T085 (US5): DayTimelineScreen — placeholder por ahora.
-                PlaceholderEntry(label = "Vista del día completo")
+                DayTimelineScreen(
+                    onBack = { backStack.removeLastOrNull() },
+                    onOpenRoutine = { id -> backStack.add(RoutineDetail(id.value)) },
+                    modifier = Modifier.safeDrawingPadding(),
+                )
             }
         },
     )

@@ -226,10 +226,10 @@ description: "Task list for Feature 002 — Rutinas guiadas (MVP Cauce)"
 
 ### Implementation for User Story 5
 
-- [ ] T083 [P] [US5] Crear UseCase `domain/usecases/GetEnabledRoutinesForTodayUseCase.kt`.
-- [ ] T084 [P] [US5] Crear `presentation/routine/day/DayTimelineViewModel.kt`.
-- [ ] T085 [P] [US5] Crear `presentation/routine/day/DayTimelineScreen.kt`: timeline vertical con bloques proporcionales (height = `duration.toMinutes() * dpPerMinute`). Marca de "ahora" con `colorScheme.primary` y un pequeño icono "▶".
-- [ ] T086 [US5] Routing: tap bloque → navigate a Detalle.
+- [X] T083 [P] [US5] Crear UseCase `domain/usecases/GetEnabledRoutinesForTodayUseCase.kt`.
+- [X] T084 [P] [US5] Crear `presentation/routine/day/DayTimelineViewModel.kt`.
+- [X] T085 [P] [US5] Crear `presentation/routine/day/DayTimelineScreen.kt`: timeline vertical con bloques proporcionales (height = `duration.toMinutes() * dpPerMinute`). Marca de "ahora" con `colorScheme.primary` y un pequeño icono "▶".
+- [X] T086 [US5] Routing: tap bloque → navigate a Detalle.
 
 **Checkpoint US5**: panorama temporal disponible.
 
@@ -243,12 +243,12 @@ description: "Task list for Feature 002 — Rutinas guiadas (MVP Cauce)"
 
 ### Tests for User Story 6
 
-- [ ] T087 [P] [US6] Instrumentado `androidTest/.../presentation/routine/detail/RoutineDetailScreenTest.kt`.
+- [X] T087 [P] [US6] Instrumentado `androidTest/.../presentation/routine/detail/RoutineDetailScreenTest.kt`.
 
 ### Implementation for User Story 6
 
-- [ ] T088 [P] [US6] Crear `presentation/routine/detail/RoutineDetailViewModel.kt`.
-- [ ] T089 [P] [US6] Crear `presentation/routine/detail/RoutineDetailScreen.kt`: TopAppBar con nombre + back, header con datos generales, LazyColumn de step cards.
+- [X] T088 [P] [US6] Crear `presentation/routine/detail/RoutineDetailViewModel.kt`.
+- [X] T089 [P] [US6] Crear `presentation/routine/detail/RoutineDetailScreen.kt`: TopAppBar con nombre + back, header con datos generales, LazyColumn de step cards.
 
 **Checkpoint US6**: las 6 pantallas existen. Funcionalidad MVP completa.
 
