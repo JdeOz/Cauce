@@ -105,14 +105,14 @@ description: "Task list for Feature 002 — Rutinas guiadas (MVP Cauce)"
 
 ### Tests for User Story 1
 
-- [ ] T029 [P] [US1] Unit test `app/src/test/.../domain/execution/StepTimerTest.kt` — verifica que `computeStepTimer` calcula remaining correcto con varios `startedAt`/`now`, incluye boundary `remaining == 0`, no negativos.
-- [ ] T030 [P] [US1] Unit test `domain/usecases/ShouldFireRoutineNowUseCaseTest.kt` — verifica ventana 15 min boundary (FR-021a): now=trigger+14:59 → fire; now=trigger+15:01 → no-fire.
-- [ ] T031 [P] [US1] Unit test `domain/usecases/AdvanceStepUseCaseTest.kt` — verifica que advance del step N marca Done y crea N+1 como Running; advance del último step transiciona execution a Completed.
-- [ ] T032 [P] [US1] Unit test `domain/usecases/SkipStepUseCaseTest.kt` — verifica que skip de paso obligatorio marca Skipped; skip de paso opcional marca NotApplicable.
-- [ ] T033 [P] [US1] Unit test `domain/usecases/PostponeStepUseCaseTest.kt` — verifica que postpone +5 acumula offset, desplaza startedAt, y programa una notif (mock).
-- [ ] T034 [P] [US1] Unit test `domain/usecases/CompleteRoutineUseCaseTest.kt` y `AbandonRoutineUseCaseTest.kt` — verifica transiciones a Completed/Abandoned + dispatch handover a WaitingTurn si existe (mock).
+- [X] T029 [P] [US1] Unit test `app/src/test/.../domain/execution/StepTimerTest.kt` — verifica que `computeStepTimer` calcula remaining correcto con varios `startedAt`/`now`, incluye boundary `remaining == 0`, no negativos.
+- [X] T030 [P] [US1] Unit test `domain/usecases/ShouldFireRoutineNowUseCaseTest.kt` — verifica ventana 15 min boundary (FR-021a): now=trigger+14:59 → fire; now=trigger+15:01 → no-fire.
+- [X] T031 [P] [US1] Unit test `domain/usecases/AdvanceStepUseCaseTest.kt` — verifica que advance del step N marca Done y crea N+1 como Running; advance del último step transiciona execution a Completed.
+- [X] T032 [P] [US1] Unit test `domain/usecases/SkipStepUseCaseTest.kt` — verifica que skip de paso obligatorio marca Skipped; skip de paso opcional marca NotApplicable.
+- [X] T033 [P] [US1] Unit test `domain/usecases/PostponeStepUseCaseTest.kt` — verifica que postpone +5 acumula offset, desplaza startedAt, y programa una notif (mock).
+- [X] T034 [P] [US1] Unit test `domain/usecases/CompleteRoutineUseCaseTest.kt` y `AbandonRoutineUseCaseTest.kt` — verifica transiciones a Completed/Abandoned + dispatch handover a WaitingTurn si existe (mock).
 - [ ] T035 [P] [US1] Unit test `data/execution/ExecutionRepositoryImplTest.kt` (con Room in-memory) — verifica state machine: transiciones válidas funcionan, inválidas lanzan `IllegalStateException`. Cubre invariantes 1-5 de `contracts/execution-repository.md`.
-- [ ] T036 [P] [US1] Unit test `presentation/routine/run/RoutineRunViewModelTest.kt` con `MainDispatcherRule` — verifica UiState combina ActiveExecutionSnapshot + tickerFlow + ClockProvider mockeado.
+- [X] T036 [P] [US1] Unit test `presentation/routine/run/RoutineRunViewModelTest.kt` con `MainDispatcherRule` — verifica UiState combina ActiveExecutionSnapshot + tickerFlow + ClockProvider mockeado.
 - [ ] T037 [P] [US1] Instrumentado `androidTest/.../presentation/routine/run/RoutineRunScreenTest.kt` — composable con execution fake en paso 6/12, verifica: nombre de rutina, indicador "Paso 6 de 12", timer en 02:00, los 3 botones presentes y clickables.
 
 ### Implementation for User Story 1

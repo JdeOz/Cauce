@@ -70,9 +70,11 @@ dependencies {
   androidTestImplementation(libs.androidx.compose.ui.test.junit4)
   debugImplementation(libs.androidx.compose.ui.test.manifest)
 
-  // Local tests: jUnit, coroutines, Android runner
+  // Local tests: jUnit, coroutines, MockK, Turbine
   testImplementation(libs.junit)
   testImplementation(libs.kotlinx.coroutines.test)
+  testImplementation(libs.mockk)
+  testImplementation(libs.turbine)
 
   // Instrumented tests: jUnit rules and runners
   androidTestImplementation(libs.androidx.test.core)
@@ -104,4 +106,9 @@ dependencies {
   // Hilt testing (instrumented tests con @HiltAndroidTest)
   androidTestImplementation(libs.hilt.android.testing)
   kspAndroidTest(libs.hilt.compiler)
+
+  // Instrumented testing extras
+  androidTestImplementation(libs.androidx.room.testing)
+  androidTestImplementation(libs.mockk.android)
+  androidTestImplementation(libs.turbine)
 }
