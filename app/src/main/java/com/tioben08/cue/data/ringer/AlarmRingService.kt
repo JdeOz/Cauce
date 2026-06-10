@@ -10,14 +10,22 @@ import android.os.PowerManager
 import android.os.VibrationEffect
 import android.os.Vibrator
 import com.tioben08.cue.MainActivity
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.workDataOf
 import com.tioben08.cue.core.PendingIntents
 import com.tioben08.cue.core.time.ClockProvider
+import com.tioben08.cue.data.notifications.OverlapNotifications
 import com.tioben08.cue.data.scheduler.AlarmActions
+import com.tioben08.cue.data.scheduler.OverlapTimeoutWorker
 import com.tioben08.cue.domain.execution.ExecutionRepository
 import com.tioben08.cue.domain.routine.RoutineId
+import com.tioben08.cue.domain.routine.RoutineRepository
+import com.tioben08.cue.domain.usecases.CompleteRoutineUseCase
 import com.tioben08.cue.domain.usecases.StartRoutineUseCase
 import com.tioben08.cue.presentation.routine.run.RoutineRunActivity
 import dagger.hilt.android.AndroidEntryPoint
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -51,8 +59,12 @@ class AlarmRingService : Service() {
     @Inject lateinit var powerManager: PowerManager
     @Inject lateinit var notificationBuilder: RoutineForegroundNotification
     @Inject lateinit var executionRepository: ExecutionRepository
+    @Inject lateinit var routineRepository: RoutineRepository
     @Inject lateinit var startRoutineUseCase: StartRoutineUseCase
+    @Inject lateinit var completeRoutineUseCase: CompleteRoutineUseCase
     @Inject lateinit var clock: ClockProvider
+    @Inject lateinit var workManager: WorkManager
+    @Inject lateinit var overlapNotifications: OverlapNotifications
 
     private var wakeLock: PowerManager.WakeLock? = null
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -124,6 +136,20 @@ class AlarmRingService : Service() {
                     observerJob = launch {
                         executionRepository.observeActiveExecution().collectLatest { snapshot ->
                             if (snapshot == null) {
+                                // Rutina terminó. Dispatcha handover si hay WaitingTurn.
+                                val handover = completeRoutineUseCase.dispatchHandover()
+                                if (handover != null) {
+                                    // Lanza otra Activity para la nueva rutina.
+                                    overlapNotifications.clearWaiting(handover.routineId.value)
+                                    val activityIntent = Intent(
+                                        this@AlarmRingService,
+                                        RoutineRunActivity::class.java,
+                                    ).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK }
+                                    launchActivity(activityIntent)
+                                    // El service sigue vivo; el siguiente snapshot que
+                                    // emite el flow ya es la rutina nueva.
+                                    return@collectLatest
+                                }
                                 stopSelfCleanly()
                                 return@collectLatest
                             }
@@ -142,14 +168,26 @@ class AlarmRingService : Service() {
                     }
                 }
                 is StartRoutineUseCase.Outcome.Waiting -> {
-                    // La nueva rutina queda esperando — no abrimos pantalla.
-                    // El handover lo gestionará otro flujo (Polish T097-T100).
-                    // Por ahora cerramos el service: la notif "esperando" se
-                    // emite por el UseCase NotifyWaitingUseCase (también Polish).
+                    // Notif silenciosa + programa worker para timeout 30min (ADR-017).
+                    val routine = routineRepository.getRoutine(routineId)
+                    if (routine != null) overlapNotifications.showWaiting(routine)
+                    scheduleOverlapTimeoutWorker(outcome.executionId.value)
+                    // El service se detiene: no abrimos pantalla. El handover lo
+                    // dispatcha CompleteRoutineUseCase.dispatchHandover() cuando
+                    // la rutina anterior pase a Completed/Abandoned.
                     stopSelfCleanly()
                 }
             }
         }
+    }
+
+    private fun scheduleOverlapTimeoutWorker(executionIdValue: Long) {
+        val work = OneTimeWorkRequestBuilder<OverlapTimeoutWorker>()
+            .setInputData(workDataOf(OverlapTimeoutWorker.KEY_EXECUTION_ID to executionIdValue))
+            .setInitialDelay(30L, TimeUnit.MINUTES)
+            .addTag("${OverlapTimeoutWorker.TAG_PREFIX}$executionIdValue")
+            .build()
+        workManager.enqueue(work)
     }
 
     private fun launchActivity(intent: Intent) {

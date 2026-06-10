@@ -3,6 +3,7 @@ package com.tioben08.cue.di
 import android.app.AlarmManager
 import android.content.Context
 import androidx.core.content.getSystemService
+import androidx.work.WorkManager
 import com.tioben08.cue.core.time.ClockProvider
 import com.tioben08.cue.data.scheduling.AndroidRoutineScheduler
 import com.tioben08.cue.data.time.SystemClockProvider
@@ -25,6 +26,11 @@ object SchedulingProvidesModule {
         requireNotNull(context.getSystemService<AlarmManager>()) {
             "AlarmManager no disponible — debería siempre estarlo en Android 14+."
         }
+
+    @Provides
+    @Singleton
+    fun provideWorkManager(@ApplicationContext context: Context): WorkManager =
+        WorkManager.getInstance(context)
 }
 
 @Module

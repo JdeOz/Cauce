@@ -262,7 +262,7 @@ description: "Task list for Feature 002 — Rutinas guiadas (MVP Cauce)"
 
 - [ ] T090 [P] Unit test `domain/usecases/NotifyPrewarningUseCaseTest.kt`.
 - [ ] T091 [P] Instrumentado `androidTest/.../data/scheduler/PrewarningTest.kt`.
-- [ ] T092 Crear `domain/usecases/NotifyPrewarningUseCase.kt` + `data/scheduler/PrewarningNotification.kt`. Verifica que la rutina sigue enabled antes de emitir. Canal `routines_prewarning`. Texto "En 10 min empieza [nombre]". Tap → "Ahora".
+- [X] T092 Crear `domain/usecases/NotifyPrewarningUseCase.kt` + `data/scheduler/PrewarningNotification.kt`. Verifica que la rutina sigue enabled antes de emitir. Canal `routines_prewarning`. Texto "En 10 min empieza [nombre]". Tap → "Ahora".
 
 ### Post-reboot recovery (FR-021, FR-021a, ADR-016)
 
@@ -271,16 +271,16 @@ description: "Task list for Feature 002 — Rutinas guiadas (MVP Cauce)"
 
 ### Superposición (FR-022-024a, ADR-017)
 
-- [ ] T095 [P] Unit test `domain/usecases/LoseRoutineByOverlapUseCaseTest.kt`.
+- [X] T095 [P] Unit test `domain/usecases/LoseRoutineByOverlapUseCaseTest.kt`.
 - [ ] T096 [P] Unit test del handover en `CompleteRoutineUseCaseTest.kt` (extender): promueve WaitingTurn a Running.
-- [ ] T097 Crear `data/scheduler/OverlapTimeoutWorker.kt` (CoroutineWorker) que se programa con WorkManager al crear una WaitingTurn. En `doWork`, verifica state actual y, si sigue WaitingTurn, llama a `LoseRoutineByOverlapUseCase`.
-- [ ] T098 Crear `domain/usecases/LoseRoutineByOverlapUseCase.kt` + `data/scheduler/NotifyLostNotification.kt` (canal `routines_lost`, IMPORTANCE_LOW). Reprograma la rutina perdida para mañana invocando `ReprogramAllAlarmsUseCase`.
-- [ ] T099 Crear `domain/usecases/NotifyWaitingUseCase.kt` + `data/scheduler/NotifyWaitingNotification.kt` (canal `routines_waiting`, IMPORTANCE_LOW). Invocada cuando una nueva execution se crea con WaitingTurn.
-- [ ] T100 Extender `StartRoutineUseCase`: si hay execution Running, crea WaitingTurn + invoca `NotifyWaitingUseCase` + programa `OverlapTimeoutWorker`.
+- [X] T097 Crear `data/scheduler/OverlapTimeoutWorker.kt` (CoroutineWorker) que se programa con WorkManager al crear una WaitingTurn. En `doWork`, verifica state actual y, si sigue WaitingTurn, llama a `LoseRoutineByOverlapUseCase`.
+- [X] T098 Crear `domain/usecases/LoseRoutineByOverlapUseCase.kt` + `data/scheduler/NotifyLostNotification.kt` (canal `routines_lost`, IMPORTANCE_LOW). Reprograma la rutina perdida para mañana invocando `ReprogramAllAlarmsUseCase`.
+- [X] T099 Crear `domain/usecases/NotifyWaitingUseCase.kt` + `data/scheduler/NotifyWaitingNotification.kt` (canal `routines_waiting`, IMPORTANCE_LOW). Invocada cuando una nueva execution se crea con WaitingTurn.
+- [X] T100 Extender `StartRoutineUseCase`: si hay execution Running, crea WaitingTurn + invoca `NotifyWaitingUseCase` + programa `OverlapTimeoutWorker`.
 
 ### Day rollover
 
-- [ ] T101 [P] Crear `domain/usecases/PurgeOldExecutionsUseCaseTest.kt` (unit) + `PurgeOldExecutionsUseCase.kt`. Invocado lazy en el primer `GetCurrentRoutineUseCase` del día nuevo (verificación de date change), o programado en un `BroadcastReceiver` que escucha `ACTION_DATE_CHANGED`.
+- [X] T101 [P] Crear `domain/usecases/PurgeOldExecutionsUseCaseTest.kt` (unit) + `PurgeOldExecutionsUseCase.kt`. Invocado lazy en el primer `GetCurrentRoutineUseCase` del día nuevo (verificación de date change), o programado en un `BroadcastReceiver` que escucha `ACTION_DATE_CHANGED`.
 
 ### Documentación + verificación final
 

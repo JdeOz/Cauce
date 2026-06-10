@@ -3,6 +3,9 @@ package com.tioben08.cue
 import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import androidx.hilt.work.HiltWorkerFactory
+import androidx.work.Configuration
+import com.tioben08.cue.domain.execution.ExecutionRepository
 import com.tioben08.cue.domain.usecases.ReprogramAllAlarmsUseCase
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
@@ -12,9 +15,16 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltAndroidApp
-class CueApplication : Application() {
+class CueApplication : Application(), Configuration.Provider {
 
     @Inject lateinit var reprogramAllAlarms: ReprogramAllAlarmsUseCase
+    @Inject lateinit var executionRepository: ExecutionRepository
+    @Inject lateinit var workerFactory: HiltWorkerFactory
+
+    override val workManagerConfiguration: Configuration
+        get() = Configuration.Builder()
+            .setWorkerFactory(workerFactory)
+            .build()
 
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -25,7 +35,12 @@ class CueApplication : Application() {
         // Asegurar que las alarmas de las rutinas activadas estén programadas.
         // Cubre: primer install, recovery, reapertura. Idempotente con el
         // BootCompletedReceiver que también reprograma post-reboot.
-        appScope.launch { runCatching { reprogramAllAlarms.execute() } }
+        appScope.launch {
+            // T101: purga ejecuciones de días anteriores (la app NO mantiene historial
+            // en MVP — el día anterior no importa para la UI).
+            runCatching { executionRepository.purgeOldExecutions() }
+            runCatching { reprogramAllAlarms.execute() }
+        }
     }
 
     /**
