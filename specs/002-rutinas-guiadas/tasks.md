@@ -220,7 +220,7 @@ description: "Task list for Feature 002 — Rutinas guiadas (MVP Cauce)"
 
 ### Tests for User Story 5
 
-- [ ] T080 [P] [US5] Unit test `domain/usecases/GetEnabledRoutinesForTodayUseCaseTest.kt`.
+- [X] T080 [P] [US5] Unit test `domain/usecases/GetEnabledRoutinesForTodayUseCaseTest.kt`.
 - [ ] T081 [P] [US5] Unit test `presentation/routine/day/DayTimelineViewModelTest.kt`.
 - [ ] T082 [P] [US5] Instrumentado `androidTest/.../presentation/routine/day/DayTimelineScreenTest.kt`.
 
@@ -284,12 +284,12 @@ description: "Task list for Feature 002 — Rutinas guiadas (MVP Cauce)"
 
 ### Documentación + verificación final
 
-- [ ] T102 [P] Actualizar `CLAUDE.md` sección "Permisos del manifest": confirmar que están todos (`SCHEDULE_EXACT_ALARM`, `USE_FULL_SCREEN_INTENT`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `RECEIVE_BOOT_COMPLETED`, `LOCKED_BOOT_COMPLETED`, `WAKE_LOCK`, `VIBRATE`, `POST_NOTIFICATIONS`, etc.). Actualizar también "Active plan" y mencionar que feature 002 está completa.
+- [X] T102 [P] Actualizar `CLAUDE.md` sección "Permisos del manifest": confirmar que están todos (`SCHEDULE_EXACT_ALARM`, `USE_FULL_SCREEN_INTENT`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `RECEIVE_BOOT_COMPLETED`, `LOCKED_BOOT_COMPLETED`, `WAKE_LOCK`, `VIBRATE`, `POST_NOTIFICATIONS`, etc.). Actualizar también "Active plan" y mencionar que feature 002 está completa.
 - [ ] T103 [P] Actualizar `docs/runbooks/hyperos-checklist.md` si feature 002 añadió nuevos requisitos (esperado: ninguno nuevo, mantener).
-- [ ] T104 [P] Auditoría manual de filosofía TDAH: grep `app/src/main/res/values/strings.xml` por signos de exclamación efusivos, palabras como "fallaste", "racha", emojis, lenguaje de culpa. Confirmar 0 violaciones (SC-009).
-- [ ] T105 `./gradlew assembleDebug` debe pasar sin warnings nuevos. `./gradlew test` todo verde. `./gradlew lint` clean.
+- [X] T104 [P] Auditoría manual de filosofía TDAH: grep `app/src/main/res/values/strings.xml` por signos de exclamación efusivos, palabras como "fallaste", "racha", emojis, lenguaje de culpa. Confirmar 0 violaciones (SC-009).
+- [X] T105 `./gradlew assembleDebug` debe pasar sin warnings nuevos. `./gradlew test` todo verde. `./gradlew lint` clean.
 - [ ] T106 Verificación manual completa según `quickstart.md`: ejecutar smoke test 2-min + verificar SC-001 a SC-010. Documentar resultados en `docs/runbooks/feature-002-test-protocol.md`.
-- [ ] T107 Verificar en `AndroidManifest.xml`: 0 referencias a `AlarmRingActivity` (eliminada), declaración correcta de `RoutineRunActivity`, `BootCompletedReceiver`, `AlarmTriggerReceiver` con todos los actions necesarios. Constitution VI: entrega limpia.
+- [X] T107 Verificar en `AndroidManifest.xml`: 0 referencias a `AlarmRingActivity` (eliminada), declaración correcta de `RoutineRunActivity`, `BootCompletedReceiver`, `AlarmTriggerReceiver` con todos los actions necesarios. Constitution VI: entrega limpia.
 
 ---
 

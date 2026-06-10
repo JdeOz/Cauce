@@ -32,7 +32,9 @@ class OverlapNotifications @Inject constructor(
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setAutoCancel(false)
             .build()
-        NotificationManagerCompat.from(context).notify(NOTIF_WAITING_BASE + routine.id.value.toInt(), notif)
+        runCatching {
+            NotificationManagerCompat.from(context).notify(NOTIF_WAITING_BASE + routine.id.value.toInt(), notif)
+        }
     }
 
     fun clearWaiting(routineIdValue: Long) {
@@ -49,7 +51,9 @@ class OverlapNotifications @Inject constructor(
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setAutoCancel(true)
             .build()
-        NotificationManagerCompat.from(context).notify(NOTIF_LOST_BASE + routine.id.value.toInt(), notif)
+        runCatching {
+            NotificationManagerCompat.from(context).notify(NOTIF_LOST_BASE + routine.id.value.toInt(), notif)
+        }
     }
 
     private companion object {

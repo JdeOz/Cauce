@@ -81,20 +81,23 @@ android skills list
 - Naming: `PascalCase` para clases/Composables, `camelCase` para funciones/props.
 - Tests: `MainDispatcherRule` para coroutines en VM, `ComposeTestRule` para UI.
 
-## Permisos del manifest
+## Permisos del manifest (estado post feature 002)
 
-Pendientes — se irán añadiendo al implementar cada feature de alarma. Lista esperada (ver `@docs/decisions/`):
+Cableados:
 
-- `SCHEDULE_EXACT_ALARM` / `USE_EXACT_ALARM`
-- `POST_NOTIFICATIONS`
-- `USE_FULL_SCREEN_INTENT`
-- `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SYSTEM_EXEMPTED`
-- `RECEIVE_BOOT_COMPLETED`, `LOCKED_BOOT_COMPLETED`
-- `WAKE_LOCK`
-- `SYSTEM_ALERT_WINDOW` (para reforzar BAL en HyperOS)
-- `VIBRATE`
-- `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`
-- `READ_MEDIA_AUDIO` (selección de MP3 propios como tono)
+- `SCHEDULE_EXACT_ALARM` / `USE_EXACT_ALARM` ✅
+- `POST_NOTIFICATIONS` ✅
+- `USE_FULL_SCREEN_INTENT` ✅
+- `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SYSTEM_EXEMPTED` ✅
+- `RECEIVE_BOOT_COMPLETED` ✅ (Feature 002)
+- `WAKE_LOCK` ✅
+- `SYSTEM_ALERT_WINDOW` ✅
+- `VIBRATE` ✅
+- `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` ✅
+
+Pendientes (futuras features):
+- `LOCKED_BOOT_COMPLETED` (no requiere uses-permission; el receiver lo declara con `directBootAware=true`)
+- `READ_MEDIA_AUDIO` (selección de MP3 propios como tono — feature posterior)
 
 ## Específico HyperOS / Xiaomi
 

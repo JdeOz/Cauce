@@ -130,10 +130,12 @@ class AlarmTriggerReceiver : BroadcastReceiver() {
                     .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                     .build()
 
-                NotificationManagerCompat.from(context).notify(
-                    RoutineAlarmIds.idFor(routineId, AlarmKind.PREWARNING),
-                    notif,
-                )
+                runCatching {
+                    NotificationManagerCompat.from(context).notify(
+                        RoutineAlarmIds.idFor(routineId, AlarmKind.PREWARNING),
+                        notif,
+                    )
+                }
             } finally {
                 pendingResult.finish()
             }
