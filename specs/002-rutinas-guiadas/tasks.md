@@ -170,17 +170,17 @@ description: "Task list for Feature 002 — Rutinas guiadas (MVP Cauce)"
 
 ### Tests for User Story 3
 
-- [ ] T062 [P] [US3] Unit test `domain/usecases/ToggleRoutineEnabledUseCaseTest.kt` — verifica que persiste switch y dispara reprograma.
-- [ ] T063 [P] [US3] Unit test `domain/usecases/ReprogramAllAlarmsUseCaseTest.kt` — verifica que cancela todas y programa solo las activas (con mock de `RoutineScheduler`).
-- [ ] T064 [P] [US3] Unit test `domain/scheduling/RoutineAlarmIdsTest.kt` — verifica que los IDs no colisionan entre rutinas/kinds, y son deterministas.
+- [X] T062 [P] [US3] Unit test `domain/usecases/ToggleRoutineEnabledUseCaseTest.kt` — verifica que persiste switch y dispara reprograma.
+- [X] T063 [P] [US3] Unit test `domain/usecases/ReprogramAllAlarmsUseCaseTest.kt` — verifica que cancela todas y programa solo las activas (con mock de `RoutineScheduler`).
+- [X] T064 [P] [US3] Unit test `domain/scheduling/RoutineAlarmIdsTest.kt` — verifica que los IDs no colisionan entre rutinas/kinds, y son deterministas.
 - [ ] T065 [P] [US3] Instrumentado `androidTest/.../presentation/routine/list/RoutineListScreenTest.kt` — verifica orden cronológico, switches, taps.
 
 ### Implementation for User Story 3
 
-- [ ] T066 [P] [US3] Crear UseCases: `domain/usecases/ToggleRoutineEnabledUseCase.kt`, `ReprogramAllAlarmsUseCase.kt`.
-- [ ] T067 [P] [US3] Crear `presentation/routine/list/RoutineListViewModel.kt` (consume `RoutineRepository.observeAllRoutines()`).
-- [ ] T068 [P] [US3] Crear `presentation/routine/list/RoutineListScreen.kt`: TopAppBar "Mis rutinas", LazyColumn de cards, cada card con nombre, hora, # pasos, duración total, Material 3 Switch on/off.
-- [ ] T069 [US3] Routing: Lista → tap card → navigate a Detalle (US6); tap switch → invoca `ToggleRoutineEnabledUseCase`.
+- [X] T066 [P] [US3] Crear UseCases: `domain/usecases/ToggleRoutineEnabledUseCase.kt`, `ReprogramAllAlarmsUseCase.kt`.
+- [X] T067 [P] [US3] Crear `presentation/routine/list/RoutineListViewModel.kt` (consume `RoutineRepository.observeAllRoutines()`).
+- [X] T068 [P] [US3] Crear `presentation/routine/list/RoutineListScreen.kt`: TopAppBar "Mis rutinas", LazyColumn de cards, cada card con nombre, hora, # pasos, duración total, Material 3 Switch on/off.
+- [X] T069 [US3] Routing: Lista → tap card → navigate a Detalle (US6); tap switch → invoca `ToggleRoutineEnabledUseCase`.
 
 **Checkpoint US3**: el usuario controla qué rutinas usar. US1+US2+US3 = MVP completo desde el punto de vista funcional excepto onboarding.
 
