@@ -6,7 +6,7 @@ import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
-import com.tioben08.cue.presentation.routine.now.NowScreenStub
+import com.tioben08.cue.presentation.routine.now.NowScreen
 
 @Composable
 fun MainNavigation() {
@@ -17,7 +17,15 @@ fun MainNavigation() {
         onBack = { backStack.removeLastOrNull() },
         entryProvider = entryProvider {
             entry<Main> {
-                NowScreenStub(modifier = Modifier.safeDrawingPadding())
+                NowScreen(
+                    modifier = Modifier.safeDrawingPadding(),
+                    // Hooks de navegación: rellenarán cuando US3/US5 estén implementadas.
+                    // Por ahora son no-ops; cuando estén las pantallas Lista y Día,
+                    // se conectan al NavBackStack adecuado.
+                    onOpenRoutineList = {},
+                    onOpenDayTimeline = {},
+                    onOpenActiveRoutine = {},
+                )
             }
         },
     )

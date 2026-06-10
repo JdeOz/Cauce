@@ -146,17 +146,17 @@ description: "Task list for Feature 002 — Rutinas guiadas (MVP Cauce)"
 
 ### Tests for User Story 2
 
-- [ ] T054 [P] [US2] Unit test `domain/usecases/GetCurrentRoutineUseCaseTest.kt` — parameterized, verifica los 4 estados (A activa, B con próximas, C día completo, D todas-OFF) según un Clock injectable.
+- [X] T054 [P] [US2] Unit test `domain/usecases/GetCurrentRoutineUseCaseTest.kt` — parameterized, verifica los 4 estados (A activa, B con próximas, C día completo, D todas-OFF) según un Clock injectable.
 - [ ] T055 [P] [US2] Unit test `presentation/routine/now/NowViewModelTest.kt` con `MainDispatcherRule`.
 - [ ] T056 [P] [US2] Instrumentado `androidTest/.../presentation/routine/now/NowScreenTest.kt` — verifica los 3 estados de UI con fake states.
 
 ### Implementation for User Story 2
 
-- [ ] T057 [P] [US2] Crear UseCases: `domain/usecases/GetCurrentRoutineUseCase.kt`, `GetNextRoutineTodayUseCase.kt`, `GetFirstRoutineTomorrowUseCase.kt`. Inyectan `RoutineRepository`, `ExecutionRepository`, `ClockProvider`.
-- [ ] T058 [P] [US2] Crear `presentation/routine/now/NowViewModel.kt` y `NowUiState.kt` (sealed interface: `RoutineActive`, `FreeTime`, `DayComplete`, `NoEnabledRoutines`).
-- [ ] T059 [P] [US2] Crear `presentation/routine/now/NowScreen.kt`: composable que branch sobre `NowUiState`. Layout espacioso, Material 3, FilledButton/TextButton according al estado. **Elimina `NowScreenStub.kt` y `NowScreenStubViewModel.kt` de T028a** — el stub se reemplaza por esta implementación real (Constitution VI: entrega limpia, sin legacy paralelo). Actualizar el routing para que la destination "now" apunte a `NowScreen` en lugar del stub.
-- [ ] T060 [US2] Routing: configurar `Navigation.kt` para `Now` como destino default post-onboarding. Botón contextual "Ver todas las rutinas" → navigate a Lista; "Ver día completo" → navigate a Día.
-- [ ] T061 [US2] `MainActivity` → host de Compose, usa `OnboardingState.isCompleted` para decidir start destination (Now vs Onboarding).
+- [X] T057 [P] [US2] Crear UseCases: `domain/usecases/GetCurrentRoutineUseCase.kt`, `GetNextRoutineTodayUseCase.kt`, `GetFirstRoutineTomorrowUseCase.kt`. Inyectan `RoutineRepository`, `ExecutionRepository`, `ClockProvider`.
+- [X] T058 [P] [US2] Crear `presentation/routine/now/NowViewModel.kt` y `NowUiState.kt` (sealed interface: `RoutineActive`, `FreeTime`, `DayComplete`, `NoEnabledRoutines`).
+- [X] T059 [P] [US2] Crear `presentation/routine/now/NowScreen.kt`: composable que branch sobre `NowUiState`. Layout espacioso, Material 3, FilledButton/TextButton according al estado. **Elimina `NowScreenStub.kt` y `NowScreenStubViewModel.kt` de T028a** — el stub se reemplaza por esta implementación real (Constitution VI: entrega limpia, sin legacy paralelo). Actualizar el routing para que la destination "now" apunte a `NowScreen` en lugar del stub.
+- [X] T060 [US2] Routing: configurar `Navigation.kt` para `Now` como destino default post-onboarding. Botón contextual "Ver todas las rutinas" → navigate a Lista; "Ver día completo" → navigate a Día.
+- [X] T061 [US2] `MainActivity` → host de Compose, usa `OnboardingState.isCompleted` para decidir start destination (Now vs Onboarding).
 
 **Checkpoint US2**: la pantalla "Ahora" es funcional como home. US1 + US2 = MVP usable estable.
 
