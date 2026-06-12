@@ -9,14 +9,28 @@ import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -27,6 +41,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -35,13 +50,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.tioben08.cue.R
 
-/**
- * Flujo de onboarding completo (FR-036, FR-037, FR-038).
- *
- * State machine local con 3 sub-pantallas (Welcome → Permissions → StartSmall).
- * El deep-link al checklist HyperOS se delega al `onOpenHyperOsChecklist` que
- * el caller resuelve dentro del main NavGraph (ADR-019).
- */
 @Composable
 fun OnboardingFlow(
     onOpenHyperOsChecklist: () -> Unit,
@@ -69,18 +77,35 @@ fun OnboardingFlow(
 @Composable
 private fun WelcomeScreen(onContinue: () -> Unit) {
     Column(
-        modifier = Modifier.fillMaxSize().padding(32.dp),
+        modifier = Modifier.fillMaxSize().padding(horizontal = 28.dp, vertical = 32.dp),
         verticalArrangement = Arrangement.SpaceBetween,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Spacer(Modifier.height(48.dp))
+        Spacer(Modifier.height(56.dp))
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            // Brand mark
+            Box(
+                modifier = Modifier
+                    .size(72.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primary),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    Icons.Filled.AutoAwesome,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.size(36.dp),
+                )
+            }
+            Spacer(Modifier.height(28.dp))
             Text(
                 text = stringResource(R.string.onboarding_welcome_title),
                 style = MaterialTheme.typography.displayLarge,
-                fontWeight = FontWeight.Light,
+                color = MaterialTheme.colorScheme.onSurface,
+                fontWeight = FontWeight.Normal,
             )
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(20.dp))
             Text(
                 text = stringResource(R.string.onboarding_welcome_body),
                 style = MaterialTheme.typography.bodyLarge,
@@ -91,8 +116,17 @@ private fun WelcomeScreen(onContinue: () -> Unit) {
         Button(
             onClick = onContinue,
             modifier = Modifier.fillMaxWidth().height(64.dp),
+            shape = RoundedCornerShape(999.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+            ),
         ) {
-            Text(stringResource(R.string.onboarding_welcome_continue), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.onboarding_welcome_continue),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Medium,
+            )
         }
     }
 }
@@ -107,71 +141,126 @@ private fun PermissionsScreen(
     val context = LocalContext.current
     val notifLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
-    ) { /* result ignorado — el usuario sigue adelante igual */ }
+    ) { /* result ignorado */ }
 
     Column(
-        modifier = Modifier.fillMaxSize().padding(32.dp),
+        modifier = Modifier.fillMaxSize().padding(horizontal = 28.dp, vertical = 32.dp),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
         Column {
-            Spacer(Modifier.height(48.dp))
+            Spacer(Modifier.height(40.dp))
             Text(
                 text = stringResource(R.string.onboarding_permissions_title),
                 style = MaterialTheme.typography.headlineLarge,
-                fontWeight = FontWeight.Light,
+                color = MaterialTheme.colorScheme.onSurface,
+                fontWeight = FontWeight.Normal,
             )
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(12.dp))
             Text(
                 text = stringResource(R.string.onboarding_permissions_body),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(Modifier.height(24.dp))
-            Button(
-                onClick = {
-                    requestRuntimePermissions(context, notifLauncher::launch)
-                },
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(R.string.onboarding_permissions_grant))
-            }
-            Spacer(Modifier.height(32.dp))
-            Text(
-                text = stringResource(R.string.onboarding_permissions_hyperos_section),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Medium,
+            Spacer(Modifier.height(28.dp))
+
+            // Card de permisos runtime
+            PermissionCard(
+                icon = Icons.Filled.Notifications,
+                title = "Notificaciones y alarmas exactas",
+                body = "Para que la rutina se encienda a su hora.",
+                actionLabel = stringResource(R.string.onboarding_permissions_grant),
+                onAction = { requestRuntimePermissions(context, notifLauncher::launch) },
             )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = stringResource(R.string.onboarding_permissions_hyperos_hint),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            Spacer(Modifier.height(12.dp))
+
+            // Card de HyperOS
+            PermissionCard(
+                icon = Icons.Filled.Settings,
+                title = stringResource(R.string.onboarding_permissions_hyperos_section),
+                body = stringResource(R.string.onboarding_permissions_hyperos_hint),
+                actionLabel = stringResource(R.string.onboarding_permissions_hyperos_open),
+                onAction = onOpenHyperOsChecklist,
+                acknowledged = hyperOsAcknowledged,
             )
-            Spacer(Modifier.height(16.dp))
-            OutlinedButton(
-                onClick = onOpenHyperOsChecklist,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(R.string.onboarding_permissions_hyperos_open))
-            }
-            if (hyperOsAcknowledged) {
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = "✓",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
         }
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Button(
                 onClick = onContinue,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().height(56.dp),
+                shape = RoundedCornerShape(999.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                ),
             ) {
                 Text(stringResource(R.string.onboarding_welcome_continue))
             }
             TextButton(onClick = onSkip, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.onboarding_permissions_skip))
+                Text(
+                    stringResource(R.string.onboarding_permissions_skip),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PermissionCard(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    title: String,
+    body: String,
+    actionLabel: String,
+    onAction: () -> Unit,
+    acknowledged: Boolean = false,
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(
+                            if (acknowledged) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.primaryContainer
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = if (acknowledged) Icons.Filled.Check else icon,
+                        contentDescription = null,
+                        tint = if (acknowledged) MaterialTheme.colorScheme.onPrimary
+                        else MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.Medium,
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = body,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            OutlinedButton(
+                onClick = onAction,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(999.dp),
+            ) {
+                Text(actionLabel)
             }
         }
     }
@@ -180,19 +269,35 @@ private fun PermissionsScreen(
 @Composable
 private fun StartSmallScreen(onFinish: () -> Unit) {
     Column(
-        modifier = Modifier.fillMaxSize().padding(32.dp),
+        modifier = Modifier.fillMaxSize().padding(horizontal = 28.dp, vertical = 32.dp),
         verticalArrangement = Arrangement.SpaceBetween,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Spacer(Modifier.height(48.dp))
+        Spacer(Modifier.height(56.dp))
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(
+                modifier = Modifier
+                    .size(72.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.tertiaryContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    Icons.Filled.Check,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                    modifier = Modifier.size(36.dp),
+                )
+            }
+            Spacer(Modifier.height(28.dp))
             Text(
                 text = stringResource(R.string.onboarding_start_small_title),
-                style = MaterialTheme.typography.displaySmall,
-                fontWeight = FontWeight.Light,
+                style = MaterialTheme.typography.headlineLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                fontWeight = FontWeight.Normal,
                 textAlign = TextAlign.Center,
             )
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(20.dp))
             Text(
                 text = stringResource(R.string.onboarding_start_small_body),
                 style = MaterialTheme.typography.bodyLarge,
@@ -203,18 +308,25 @@ private fun StartSmallScreen(onFinish: () -> Unit) {
         Button(
             onClick = onFinish,
             modifier = Modifier.fillMaxWidth().height(64.dp),
+            shape = RoundedCornerShape(999.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+            ),
         ) {
-            Text(stringResource(R.string.onboarding_start_small_finish), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.onboarding_start_small_finish),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Medium,
+            )
         }
     }
 }
 
 private fun requestRuntimePermissions(context: Context, requestNotif: (String) -> Unit) {
-    // POST_NOTIFICATIONS solo en API 33+; en API 34 (minSdk) siempre aplica.
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         requestNotif(Manifest.permission.POST_NOTIFICATIONS)
     }
-    // SCHEDULE_EXACT_ALARM: el usuario tiene que ir a Ajustes (no se puede pedir runtime estándar).
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         val alarmManager = context.getSystemService(AlarmManager::class.java)
         if (alarmManager?.canScheduleExactAlarms() == false) {

@@ -75,6 +75,7 @@ class RoutineRunActivity : ComponentActivity() {
                             viewModel.dismissCompletedOverlay()
                             finish()
                         },
+                        onMinimize = { moveTaskToBack(true) },
                     )
                 }
             }
