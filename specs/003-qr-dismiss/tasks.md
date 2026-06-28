@@ -103,23 +103,20 @@ description: "Tasks for QR Dismiss feature implementation"
 
 ### Implementation US2
 
-- [ ] T040 [US2] Crear `RegisterQrForRoutineUseCase` en `app/src/main/java/com/tioben08/cue/domain/usecases/RegisterQrForRoutineUseCase.kt` siguiendo `contracts/routine-qr-config.md`.
-- [ ] T041 [P] [US2] Crear `RemoveQrFromRoutineUseCase` en `app/src/main/java/com/tioben08/cue/domain/usecases/RemoveQrFromRoutineUseCase.kt`.
-- [ ] T042 [P] [US2] [Tests] `RegisterQrForRoutineUseCaseTest` en `app/src/test/java/com/tioben08/cue/domain/usecases/RegisterQrForRoutineUseCaseTest.kt`: cubrir payload vacío → throw, payload válido → delega al repo.
-- [ ] T043 [P] [US2] [Tests] `RemoveQrFromRoutineUseCaseTest` en `app/src/test/java/com/tioben08/cue/domain/usecases/RemoveQrFromRoutineUseCaseTest.kt`: verifica que llama al repo con `requiresQr=false, qrPayload=null`.
-- [ ] T044 [US2] Crear `QrRegisterViewModel` Hilt en `app/src/main/java/com/tioben08/cue/presentation/qrregister/QrRegisterViewModel.kt`:
-  - Estados: `Idle`, `Scanning`, `Detected(payload, preview)`, `PermissionDenied`, `Confirming`, `Done`.
-  - Inyecta `QrScanner` + `RegisterQrForRoutineUseCase` + `RoutineId` (vía SavedStateHandle).
-  - Métodos `onPayloadDetected(payload)`, `onConfirm()`, `onReScan()`, `onCancel()`.
-- [ ] T045 [US2] Crear `QrRegisterScreen` Composable en `app/src/main/java/com/tioben08/cue/presentation/qrregister/QrRegisterScreen.kt`:
-  - Layout análogo a `QrDismissComposable` (preview de cámara + overlay) pero al primer payload detectado pausa el scan y muestra vista previa truncada a 40 chars + botones `Confirmar` / `Reescanear` / `Cancelar`.
-  - Maneja PERMISSION_DENIED mostrando prompt con `ActivityResultContracts.RequestPermission` para abrir settings de la app.
-- [ ] T046 [US2] Añadir destino de navegación al `QrRegisterScreen` en el navigation graph (`app/src/main/java/com/tioben08/cue/MainNavigation.kt` o equivalente). Acepta `RoutineId` como argumento. Al `onConfirmed` regresa al detalle con un resultado.
-- [ ] T047 [US2] Modificar `RoutineDetailScreen` en `app/src/main/java/com/tioben08/cue/presentation/routine/detail/RoutineDetailScreen.kt`: añadir `RoutineQrSection` composable interno con toggle "Requerir QR para apagar", preview del payload truncado si activo, y botones "Cambiar QR" / "Desactivar". El toggle al activarse dispara permission check → navega a `QrRegisterScreen`. Al desactivarse llama directamente a `RemoveQrFromRoutineUseCase`.
-- [ ] T048 [US2] Modificar `RoutineDetailViewModel` en `app/src/main/java/com/tioben08/cue/presentation/routine/detail/RoutineDetailViewModel.kt`: exponer `requiresQr` y `qrPayload` en `UiState`, handlers `onToggleQrRequested`, `onChangeQrRequested`, `onRemoveQr`, `onQrRegistered(payload)`. Inyectar los 2 use cases nuevos.
-- [ ] T049 [P] [US2] [Tests] `RoutineDetailViewModelQrTest` extendiendo el test existente (`app/src/test/java/com/tioben08/cue/presentation/routine/detail/RoutineDetailViewModelTest.kt`): cubrir que `onRemoveQr` invoca el use case correcto, que `onQrRegistered` invoca el otro, y que el estado se actualiza.
-- [ ] T050 [P] [US2] [Tests Instrumented] `QrRegisterScreenTest` en `app/src/androidTest/java/com/tioben08/cue/presentation/qrregister/QrRegisterScreenTest.kt` con `FakeQrScanner`: simular permiso concedido, emitir payload, verificar vista previa, confirmar → callback invocado con el payload.
-- [ ] T051 [P] [US2] [Tests Instrumented] `RoutineDetailScreenQrTest` en `app/src/androidTest/java/com/tioben08/cue/presentation/routine/detail/RoutineDetailScreenQrTest.kt`: verificar que el toggle on lanza la navegación al QrRegisterScreen y que el toggle off limpia el estado.
+- [X] T040 [US2] `RegisterQrForRoutineUseCase` creado en `app/src/main/java/com/tioben08/cue/domain/usecases/RegisterQrForRoutineUseCase.kt`.
+- [X] T041 [P] [US2] `RemoveQrFromRoutineUseCase` creado en `app/src/main/java/com/tioben08/cue/domain/usecases/RemoveQrFromRoutineUseCase.kt`.
+- [X] T042 [P] [US2] [Tests] `RegisterQrForRoutineUseCaseTest` con 2 casos (delegación, payload vacío rechaza).
+- [X] T043 [P] [US2] [Tests] `RemoveQrFromRoutineUseCaseTest` con mockk verifica delegación.
+- [~] T044/T045/T046 [US2] **Decisión arquitectónica**: en lugar de pantalla aparte + nav graph entry + ViewModel separado, implementado como **dialog modal** dentro de `RoutineDetailScreen`: `QrRegisterDialog` (composable Compose `Dialog`) con permiso on-demand + visor + preview + confirmar/reescanear/cancelar. Más simple, menos navegación, mismo flujo desde UX. Path: `app/src/main/java/com/tioben08/cue/presentation/routine/detail/QrRegisterDialog.kt`.
+- [X] T047 [US2] `RoutineDetailScreen` modificado: `QrSection` con toggle "Requerir QR para apagar", preview truncada a 40 chars, botón "Cambiar QR". Toggle on → `QrRegisterDialog`. Toggle off → `RemoveQrFromRoutineUseCase` directo.
+- [X] T048 [US2] `RoutineDetailViewModel` extendido con `RegisterQrForRoutineUseCase` + `RemoveQrFromRoutineUseCase` + state `showQrRegisterDialog: Boolean` + handlers `onToggleQrRequested`, `onChangeQrRequested`, `onQrRegistered(payload)`, `onQrRegisterDismissed`.
+- [ ] T049 [P] [US2] [Tests] `RoutineDetailViewModelQrTest` — **pendiente próxima sesión**. Necesita mockear los 2 use cases nuevos.
+- [ ] T050 [P] [US2] [Tests Instrumented] `QrRegisterDialogTest` — **pendiente con device + FakeQrScanner**.
+- [ ] T051 [P] [US2] [Tests Instrumented] `RoutineDetailScreenQrTest` — **pendiente con device**.
+
+**Notas extras de wiring que aparecieron durante implement:**
+- `MainActivity` y `RoutineRunActivity` ahora ambos `@Inject lateinit var qrScanner: QrScanner` y lo pasan en cascada a screens.
+- `MainNavigation(qrScanner)` recibe param y lo pasa al `RoutineDetailScreen`.
 
 **Checkpoint**: US2 completa. Configuración del QR vía UI funciona end-to-end. Combinada con US1, el flujo completo (configurar + dispararse + escanear) está cerrado.
 

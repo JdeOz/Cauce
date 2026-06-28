@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.QrCode
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -26,7 +27,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -41,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.tioben08.cue.R
+import com.tioben08.cue.domain.qr.QrScanner
 import com.tioben08.cue.domain.routine.DemonstrationImage
 import com.tioben08.cue.domain.routine.Routine
 import com.tioben08.cue.domain.routine.Step
@@ -51,10 +55,13 @@ import java.time.Duration
 @Composable
 fun RoutineDetailScreen(
     onBack: () -> Unit,
+    qrScanner: QrScanner,
     modifier: Modifier = Modifier,
     viewModel: RoutineDetailViewModel = hiltViewModel(),
 ) {
     val routine by viewModel.routine.collectAsState()
+    val showQrDialog by viewModel.showQrRegisterDialog.collectAsState()
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
@@ -78,12 +85,32 @@ fun RoutineDetailScreen(
         },
         containerColor = MaterialTheme.colorScheme.background,
     ) { padding ->
-        routine?.let { RoutineDetailContent(routine = it, padding = padding) }
+        routine?.let {
+            RoutineDetailContent(
+                routine = it,
+                padding = padding,
+                onToggleQr = viewModel::onToggleQrRequested,
+                onChangeQr = viewModel::onChangeQrRequested,
+            )
+        }
+    }
+
+    if (showQrDialog) {
+        QrRegisterDialog(
+            qrScanner = qrScanner,
+            onConfirmed = viewModel::onQrRegistered,
+            onDismissed = viewModel::onQrRegisterDismissed,
+        )
     }
 }
 
 @Composable
-fun RoutineDetailContent(routine: Routine, padding: PaddingValues) {
+fun RoutineDetailContent(
+    routine: Routine,
+    padding: PaddingValues,
+    onToggleQr: (Boolean) -> Unit,
+    onChangeQr: () -> Unit,
+) {
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -93,9 +120,78 @@ fun RoutineDetailContent(routine: Routine, padding: PaddingValues) {
         contentPadding = PaddingValues(vertical = 16.dp),
     ) {
         item { HeaderCard(routine) }
+        item { Spacer(Modifier.height(8.dp)) }
+        item {
+            QrSection(
+                requiresQr = routine.requiresQr,
+                qrPayload = routine.qrPayload,
+                onToggle = onToggleQr,
+                onChange = onChangeQr,
+            )
+        }
         item { Spacer(Modifier.height(12.dp)) }
         items(routine.steps, key = { it.id.value }) { step ->
             StepRow(step)
+        }
+    }
+}
+
+@Composable
+private fun QrSection(
+    requiresQr: Boolean,
+    qrPayload: String?,
+    onToggle: (Boolean) -> Unit,
+    onChange: () -> Unit,
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    Icons.Filled.QrCode,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(22.dp),
+                )
+                Spacer(Modifier.width(10.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Requerir QR para apagar",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Medium,
+                    )
+                    Text(
+                        text = if (requiresQr) {
+                            "Activado — escanea el QR registrado para apagar el cue."
+                        } else {
+                            "Apaga la alarma con un toque. Sin fricción."
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(checked = requiresQr, onCheckedChange = onToggle)
+            }
+            if (requiresQr && qrPayload != null) {
+                Spacer(Modifier.height(8.dp))
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                ) {
+                    Text(
+                        text = "QR registrado: ${qrPayload.take(40)}${if (qrPayload.length > 40) "…" else ""}",
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                TextButton(onClick = onChange, modifier = Modifier.padding(top = 4.dp)) {
+                    Text("Cambiar QR")
+                }
+            }
         }
     }
 }

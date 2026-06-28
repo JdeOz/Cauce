@@ -10,13 +10,14 @@ import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
+import com.tioben08.cue.domain.qr.QrScanner
 import com.tioben08.cue.presentation.routine.day.DayTimelineScreen
 import com.tioben08.cue.presentation.routine.detail.RoutineDetailScreen
 import com.tioben08.cue.presentation.routine.list.RoutineListScreen
 import com.tioben08.cue.presentation.routine.now.NowScreen
 
 @Composable
-fun MainNavigation() {
+fun MainNavigation(qrScanner: QrScanner) {
     val backStack = rememberNavBackStack(Main)
 
     NavDisplay(
@@ -43,6 +44,7 @@ fun MainNavigation() {
             entry<RoutineDetail> { _ ->
                 RoutineDetailScreen(
                     onBack = { backStack.removeLastOrNull() },
+                    qrScanner = qrScanner,
                     modifier = Modifier.safeDrawingPadding(),
                 )
             }
