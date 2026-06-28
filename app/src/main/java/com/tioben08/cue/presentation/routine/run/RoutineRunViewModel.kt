@@ -3,6 +3,7 @@ package com.tioben08.cue.presentation.routine.run
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.tioben08.cue.core.time.ClockProvider
+import com.tioben08.cue.domain.ringer.CueSilencer
 import com.tioben08.cue.domain.execution.ExecutionRepository
 import com.tioben08.cue.domain.execution.PostponeOption
 import com.tioben08.cue.domain.execution.StepState
@@ -31,7 +32,19 @@ class RoutineRunViewModel @Inject constructor(
     private val skipStep: SkipStepUseCase,
     private val postponeStep: PostponeStepUseCase,
     private val clock: ClockProvider,
+    private val cueSilencer: CueSilencer,
 ) : ViewModel() {
+
+    // El cue (audio + vibración) debe parar apenas el usuario interactúa con la
+    // rutina — ya cumplió su función de llamar la atención. Bandera para
+    // garantizar una sola invocación al silencer por sesión de VM.
+    @Volatile private var cueSilenced: Boolean = false
+
+    private fun silenceCueOnce() {
+        if (cueSilenced) return
+        cueSilenced = true
+        cueSilencer.silence()
+    }
 
     // Ticker que dispara recálculo del timer cada segundo mientras hay
     // observers. No tiene estado propio — solo es la señal de refresco.
@@ -78,6 +91,7 @@ class RoutineRunViewModel @Inject constructor(
         val current = uiState.value as? RoutineRunUiState.Running ?: return
         val routine = current.snapshot.routine
         val executionId = current.snapshot.executionId
+        silenceCueOnce()
         viewModelScope.launch {
             val wasLastStep = current.snapshot.isLastStep
             advanceStep.execute(executionId)
@@ -89,6 +103,7 @@ class RoutineRunViewModel @Inject constructor(
         val current = uiState.value as? RoutineRunUiState.Running ?: return
         val routine = current.snapshot.routine
         val executionId = current.snapshot.executionId
+        silenceCueOnce()
         viewModelScope.launch {
             val wasLastStep = current.snapshot.isLastStep
             skipStep.execute(executionId)
@@ -99,6 +114,7 @@ class RoutineRunViewModel @Inject constructor(
     fun onPostponeStep(option: PostponeOption) {
         val current = uiState.value as? RoutineRunUiState.Running ?: return
         val executionId = current.snapshot.executionId
+        silenceCueOnce()
         viewModelScope.launch {
             postponeStep.execute(executionId, option)
             _events.value = RoutineRunEvent.PostponedAndShouldMinimize

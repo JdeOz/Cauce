@@ -5,6 +5,9 @@ import android.content.Context
 import android.os.PowerManager
 import android.os.Vibrator
 import android.os.VibratorManager
+import com.tioben08.cue.data.ringer.AlarmSilencer
+import com.tioben08.cue.domain.ringer.CueSilencer
+import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -30,4 +33,12 @@ object RingerModule {
     @Singleton
     fun provideNotificationManager(@ApplicationContext context: Context): NotificationManager =
         context.getSystemService(NotificationManager::class.java)
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class RingerBindingsModule {
+    @Binds
+    @Singleton
+    abstract fun bindCueSilencer(impl: AlarmSilencer): CueSilencer
 }

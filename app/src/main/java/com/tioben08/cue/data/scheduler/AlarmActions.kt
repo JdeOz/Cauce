@@ -13,6 +13,14 @@ object AlarmActions {
     const val ACTION_TRIGGER_ALARM = "com.tioben08.cue.action.TRIGGER_ALARM"
     const val ACTION_RING = "com.tioben08.cue.action.RING"
     const val ACTION_DISMISS = "com.tioben08.cue.action.DISMISS"
+
+    /**
+     * Apaga el cue (audio + vibración + wake lock) sin terminar el foreground
+     * service. La rutina sigue activa con su notif persistente y el observer
+     * de pasos. Se dispara cuando el usuario interactúa por primera vez con
+     * la rutina (advance/skip/postpone) — el cue ya cumplió su función.
+     */
+    const val ACTION_SILENCE = "com.tioben08.cue.action.SILENCE"
     const val EXTRA_ALARM_ID = "alarm.id"
     const val EXTRA_ALARM_LABEL = "alarm.label"
     const val EXTRA_DISMISS_METHOD_KIND = "alarm.dismissMethod.kind"

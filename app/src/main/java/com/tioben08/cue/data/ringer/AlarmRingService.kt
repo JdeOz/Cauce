@@ -75,6 +75,7 @@ class AlarmRingService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             AlarmActions.ACTION_RING -> handleRing(intent)
+            AlarmActions.ACTION_SILENCE -> handleSilence()
             AlarmActions.ACTION_DISMISS -> handleDismiss()
             else -> handleDismiss()
         }
@@ -198,6 +199,18 @@ class AlarmRingService : Service() {
             )
             .toBundle()
         startActivity(intent, balBundle)
+    }
+
+    /**
+     * Apaga el cue sin matar el service. La notificación persistente sigue,
+     * el observer de pasos sigue, la rutina sigue avanzando — solo cesa el
+     * audio + vibración + wake lock. Idempotente: llamar dos veces no rompe.
+     */
+    private fun handleSilence() {
+        runCatching { alarmRinger.stop() }
+        runCatching { vibrator.cancel() }
+        runCatching { wakeLock?.takeIf { it.isHeld }?.release() }
+        wakeLock = null
     }
 
     private fun handleDismiss() {

@@ -6,6 +6,7 @@ import com.tioben08.cue.domain.execution.ActiveExecutionSnapshot
 import com.tioben08.cue.domain.execution.ExecutionId
 import com.tioben08.cue.domain.execution.ExecutionRepository
 import com.tioben08.cue.domain.execution.PostponeOption
+import com.tioben08.cue.domain.ringer.CueSilencer
 import com.tioben08.cue.domain.routine.Routine
 import com.tioben08.cue.domain.routine.RoutineId
 import com.tioben08.cue.domain.routine.Step
@@ -17,6 +18,7 @@ import com.tioben08.cue.domain.usecases.SkipStepUseCase
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,6 +46,7 @@ class RoutineRunViewModelTest {
     private lateinit var advanceStep: AdvanceStepUseCase
     private lateinit var skipStep: SkipStepUseCase
     private lateinit var postponeStep: PostponeStepUseCase
+    private lateinit var cueSilencer: CueSilencer
     private val clock = object : ClockProvider {
         override fun now(): Instant = now
         override fun zoneId(): ZoneId = ZoneId.of("UTC")
@@ -57,6 +60,7 @@ class RoutineRunViewModelTest {
         advanceStep = mockk(relaxed = true)
         skipStep = mockk(relaxed = true)
         postponeStep = mockk(relaxed = true)
+        cueSilencer = mockk(relaxed = true)
         every { executionRepository.observeActiveExecution() } returns activeFlow
     }
 
@@ -120,6 +124,24 @@ class RoutineRunViewModelTest {
         coVerify(exactly = 1) { skipStep.execute(any()) }
     }
 
+    @Test fun `first user action silences the cue and subsequent ones do not re-silence`() = runTest {
+        val vm = newViewModel()
+        activeFlow.value = stubSnapshot(currentStepOrder = 1, isLastStep = false)
+
+        vm.uiState.test {
+            var state = awaitItem()
+            while (state !is RoutineRunUiState.Running) state = awaitItem()
+
+            vm.onAdvanceStep()
+            vm.onAdvanceStep()
+            vm.onSkipStep()
+
+            cancelAndIgnoreRemainingEvents()
+        }
+
+        verify(exactly = 1) { cueSilencer.silence() }
+    }
+
     @Test fun `onPostponeStep delegates and emits Minimize event`() = runTest {
         val vm = newViewModel()
         activeFlow.value = stubSnapshot(currentStepOrder = 1, isLastStep = false)
@@ -149,6 +171,7 @@ class RoutineRunViewModelTest {
         skipStep = skipStep,
         postponeStep = postponeStep,
         clock = clock,
+        cueSilencer = cueSilencer,
     )
 
     private fun stubSnapshot(
