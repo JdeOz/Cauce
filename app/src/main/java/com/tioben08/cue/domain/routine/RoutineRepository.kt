@@ -31,4 +31,17 @@ interface RoutineRepository {
 
     /** Persiste el toggle. NO reprograma alarmas — eso es responsabilidad del UseCase. */
     suspend fun setEnabled(id: RoutineId, enabled: Boolean)
+
+    /**
+     * Feature 003 — Configura el método de apagado por QR de la rutina.
+     *
+     * Invariante: `requiresQr ↔ qrPayload != null && qrPayload.isNotEmpty()`.
+     * El repository la enforza antes de persistir.
+     *
+     * Para ACTIVAR el QR: `setQrRequirement(id, true, "payload-no-vacío")`.
+     * Para DESACTIVAR: `setQrRequirement(id, false, null)`.
+     *
+     * @throws IllegalArgumentException si la invariante se viola.
+     */
+    suspend fun setQrRequirement(id: RoutineId, requiresQr: Boolean, qrPayload: String?)
 }

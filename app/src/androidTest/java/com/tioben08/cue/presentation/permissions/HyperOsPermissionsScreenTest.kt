@@ -39,6 +39,7 @@ class HyperOsPermissionsScreenTest {
         composeRule.setContent {
             HyperOsPermissionsContent(
                 state = state,
+                paddingValues = androidx.compose.foundation.layout.PaddingValues(),
                 onGrantClick = {},
                 onAcknowledgeClick = {},
             )
@@ -58,6 +59,7 @@ class HyperOsPermissionsScreenTest {
         composeRule.setContent {
             HyperOsPermissionsContent(
                 state = state,
+                paddingValues = androidx.compose.foundation.layout.PaddingValues(),
                 onGrantClick = {},
                 onAcknowledgeClick = {},
             )
@@ -78,6 +80,7 @@ class HyperOsPermissionsScreenTest {
         composeRule.setContent {
             HyperOsPermissionsContent(
                 state = state,
+                paddingValues = androidx.compose.foundation.layout.PaddingValues(),
                 onGrantClick = { grantedFor = it },
                 onAcknowledgeClick = {},
             )
@@ -96,6 +99,7 @@ class HyperOsPermissionsScreenTest {
         composeRule.setContent {
             HyperOsPermissionsContent(
                 state = state,
+                paddingValues = androidx.compose.foundation.layout.PaddingValues(),
                 onGrantClick = {},
                 onAcknowledgeClick = { acknowledgedFor = it },
             )

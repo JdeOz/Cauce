@@ -31,4 +31,13 @@ interface RoutineDao {
 
     @Update
     suspend fun updateEnabledState(state: RoutineEnabledStateEntity)
+
+    /**
+     * Feature 003 — Configura el método de apagado por QR de la rutina.
+     * Atómico: ambas columnas se escriben en la misma sentencia. La invariante
+     * `(requires_qr=1 ↔ qr_payload IS NOT NULL)` la enforza el repository
+     * antes de invocar este query (Room no soporta CHECK declarativos).
+     */
+    @Query("UPDATE routines SET requires_qr = :requiresQr, qr_payload = :qrPayload WHERE id = :routineId")
+    suspend fun updateQrConfig(routineId: Long, requiresQr: Int, qrPayload: String?)
 }

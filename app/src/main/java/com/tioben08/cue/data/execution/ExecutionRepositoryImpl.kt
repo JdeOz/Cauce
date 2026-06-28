@@ -270,6 +270,10 @@ class ExecutionRepositoryImpl @Inject constructor(
         executionDao.deleteExecutionsOlderThan(clock.today().toString())
     }
 
+    override suspend fun markEmergencyDismiss(executionId: ExecutionId) {
+        executionDao.markEmergencyDismiss(executionId.value)
+    }
+
     // ── Helpers ───────────────────────────────────────────────────────
 
     private suspend fun loadRunning(

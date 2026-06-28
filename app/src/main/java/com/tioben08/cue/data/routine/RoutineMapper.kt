@@ -1,5 +1,6 @@
 package com.tioben08.cue.data.routine
 
+import android.util.Log
 import com.tioben08.cue.data.routine.db.RoutineEntity
 import com.tioben08.cue.data.routine.db.StepEntity
 import com.tioben08.cue.domain.routine.DemonstrationImage
@@ -18,15 +19,34 @@ import java.time.Duration
  * "mapper en data" porque conoce las entities).
  */
 
-fun RoutineEntity.toDomain(steps: List<StepEntity>): Routine = Routine(
-    id = RoutineId(id),
-    name = name,
-    triggerTime = TimeOfDay(triggerHour, triggerMinute),
-    hasPrewarning = hasPrewarning,
-    prewarningOffset = Duration.ofMinutes(prewarningOffsetMinutes.toLong()),
-    orderInDay = orderInDay,
-    steps = steps.map { it.toDomain() },
-)
+fun RoutineEntity.toDomain(steps: List<StepEntity>): Routine {
+    // Feature 003 FR-019 — defensa contra DB inconsistente (no debería ocurrir
+    // gracias a la invariante de `Routine.init` + transacción en repository,
+    // pero migraciones mal hechas o corrupción podrían dejar requires_qr=1 con
+    // qr_payload nulo/vacío). Normalizamos a ButtonTap degradado y logueamos.
+    val safeRequiresQr = requiresQr && !qrPayload.isNullOrEmpty()
+    if (requiresQr && qrPayload.isNullOrEmpty()) {
+        // runCatching: Log.w lanza RuntimeException en tests JVM puros (no
+        // hay runtime Android). En producción funciona normal.
+        runCatching {
+            Log.w(
+                "RoutineMapper",
+                "Rutina $id tiene requires_qr=1 pero qr_payload null/vacío. Degradando a ButtonTap."
+            )
+        }
+    }
+    return Routine(
+        id = RoutineId(id),
+        name = name,
+        triggerTime = TimeOfDay(triggerHour, triggerMinute),
+        hasPrewarning = hasPrewarning,
+        prewarningOffset = Duration.ofMinutes(prewarningOffsetMinutes.toLong()),
+        orderInDay = orderInDay,
+        steps = steps.map { it.toDomain() },
+        requiresQr = safeRequiresQr,
+        qrPayload = if (safeRequiresQr) qrPayload else null,
+    )
+}
 
 fun StepEntity.toDomain(): Step = Step(
     id = StepId(id),

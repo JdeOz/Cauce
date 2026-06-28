@@ -31,4 +31,10 @@ data class RoutineExecution(
     val completedAt: Instant?,
     val abandonedAt: Instant?,
     val lostAt: Instant?,
+    /**
+     * True si el usuario apagó el cue invocando el botón de emergencia "No
+     * puedo escanear" tras 60s sin escaneo exitoso (feature 003 FR-018).
+     * Útil para historial / SC-003 sin tooling de stats hoy.
+     */
+    val emergencyDismiss: Boolean = false,
 )

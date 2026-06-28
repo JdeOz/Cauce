@@ -20,4 +20,6 @@ data class RoutineEntity(
     @ColumnInfo(name = "has_prewarning") val hasPrewarning: Boolean,
     @ColumnInfo(name = "prewarning_offset_minutes") val prewarningOffsetMinutes: Int,
     @ColumnInfo(name = "order_in_day") val orderInDay: Int,
+    @ColumnInfo(name = "requires_qr", defaultValue = "0") val requiresQr: Boolean = false,
+    @ColumnInfo(name = "qr_payload") val qrPayload: String? = null,
 )

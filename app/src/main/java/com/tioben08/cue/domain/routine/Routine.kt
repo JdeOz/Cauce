@@ -16,7 +16,18 @@ data class Routine(
     val prewarningOffset: Duration,
     val orderInDay: Int,
     val steps: List<Step>,
+    val requiresQr: Boolean = false,
+    val qrPayload: String? = null,
 ) {
+    init {
+        require(!requiresQr || !qrPayload.isNullOrEmpty()) {
+            "Si requiresQr=true, qrPayload debe estar presente y no vacío (feature 003 QR dismiss)"
+        }
+        require(requiresQr || qrPayload == null) {
+            "Si requiresQr=false, qrPayload debe ser null — limpieza implícita al desactivar el toggle"
+        }
+    }
+
     /** Duración estimada total = suma de duraciones de pasos. */
     val totalDuration: Duration get() =
         steps.fold(Duration.ZERO) { acc, step -> acc.plus(step.duration) }

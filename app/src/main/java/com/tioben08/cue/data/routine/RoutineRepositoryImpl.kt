@@ -59,4 +59,15 @@ class RoutineRepositoryImpl @Inject constructor(
             )
         )
     }
+
+    override suspend fun setQrRequirement(id: RoutineId, requiresQr: Boolean, qrPayload: String?) {
+        require(requiresQr == (qrPayload != null && qrPayload.isNotEmpty())) {
+            "Invariante violada: requiresQr=$requiresQr y qrPayload=${qrPayload?.let { "<${it.length} chars>" } ?: "null"} deben coincidir"
+        }
+        routineDao.updateQrConfig(
+            routineId = id.value,
+            requiresQr = if (requiresQr) 1 else 0,
+            qrPayload = qrPayload,
+        )
+    }
 }

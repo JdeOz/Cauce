@@ -64,4 +64,12 @@ interface ExecutionRepository {
 
     /** Borra ejecuciones de días anteriores al actual. */
     suspend fun purgeOldExecutions()
+
+    /**
+     * Feature 003 FR-018 — marca la ejecución como apagada por el botón de
+     * emergencia "No puedo escanear" tras 60s sin escaneo exitoso. NO cambia
+     * el estado de la ejecución; eso lo hace `advanceStep` que se llama
+     * inmediatamente después.
+     */
+    suspend fun markEmergencyDismiss(executionId: ExecutionId)
 }

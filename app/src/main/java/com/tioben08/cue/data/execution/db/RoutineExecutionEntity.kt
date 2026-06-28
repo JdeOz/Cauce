@@ -31,4 +31,5 @@ data class RoutineExecutionEntity(
     @ColumnInfo(name = "completed_at") val completedAt: Long?,
     @ColumnInfo(name = "abandoned_at") val abandonedAt: Long?,
     @ColumnInfo(name = "lost_at") val lostAt: Long?,
+    @ColumnInfo(name = "emergency_dismiss", defaultValue = "0") val emergencyDismiss: Boolean = false,
 )

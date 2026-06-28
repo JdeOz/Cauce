@@ -38,6 +38,15 @@ interface ExecutionDao {
     @Query("DELETE FROM routine_executions WHERE scheduled_for_day < :today")
     suspend fun deleteExecutionsOlderThan(today: String): Int
 
+    /**
+     * Feature 003 FR-018 — marca la ejecución como apagada por el botón de
+     * emergencia "No puedo escanear" tras 60s sin escaneo exitoso. NO cambia
+     * el estado de la ejecución (eso lo hace el flujo normal de advance/skip
+     * inmediatamente después).
+     */
+    @Query("UPDATE routine_executions SET emergency_dismiss = 1 WHERE id = :executionId")
+    suspend fun markEmergencyDismiss(executionId: Long)
+
     // ── Step executions ───────────────────────────────────────────────
 
     @Query("SELECT * FROM step_executions WHERE execution_id = :executionId ORDER BY id")
