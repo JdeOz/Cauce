@@ -106,11 +106,12 @@ dependencies {
   implementation(libs.androidx.hilt.work)
   ksp(libs.androidx.hilt.compiler)
 
-  // CameraX + ML Kit Barcode (ADR-018: QR dismiss method, feature 003)
+  // CameraX + ML Kit Barcode (ADR-020: QR dismiss method, feature 003)
   implementation(libs.androidx.camera.camera2)
   implementation(libs.androidx.camera.lifecycle)
   implementation(libs.androidx.camera.view)
   implementation(libs.mlkit.barcode.scanning)
+  implementation(libs.androidx.lifecycle.process) // ProcessLifecycleOwner para MlKitQrScanner
 
   // Hilt testing (instrumented tests con @HiltAndroidTest)
   androidTestImplementation(libs.hilt.android.testing)

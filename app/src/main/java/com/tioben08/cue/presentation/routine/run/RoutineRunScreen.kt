@@ -44,8 +44,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.tioben08.cue.R
+import com.tioben08.cue.domain.alarm.DismissMethod
 import com.tioben08.cue.domain.execution.PostponeOption
+import com.tioben08.cue.domain.qr.QrScanner
+import com.tioben08.cue.domain.routine.toDismissMethod
+import com.tioben08.cue.domain.usecases.ValidateQrAttemptUseCase
 import com.tioben08.cue.presentation.routine.now.SegmentedProgress
+import com.tioben08.cue.presentation.routine.run.dismiss.QrDismissComposable
 import java.time.Duration
 
 @Composable
@@ -55,6 +60,9 @@ fun RoutineRunScreen(
     onSkip: () -> Unit,
     onPostpone: (PostponeOption) -> Unit,
     onCloseCompleted: () -> Unit,
+    qrScanner: QrScanner,
+    validateQrUseCase: ValidateQrAttemptUseCase,
+    onEmergencyDismiss: () -> Unit,
     onMinimize: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
@@ -71,6 +79,9 @@ fun RoutineRunScreen(
                 onSkip = onSkip,
                 onPostpone = onPostpone,
                 onMinimize = onMinimize,
+                qrScanner = qrScanner,
+                validateQrUseCase = validateQrUseCase,
+                onEmergencyDismiss = onEmergencyDismiss,
             )
             is RoutineRunUiState.Completed -> CompletedContent(
                 state = state,
@@ -87,7 +98,13 @@ private fun RunningContent(
     onSkip: () -> Unit,
     onPostpone: (PostponeOption) -> Unit,
     onMinimize: () -> Unit,
+    qrScanner: QrScanner,
+    validateQrUseCase: ValidateQrAttemptUseCase,
+    onEmergencyDismiss: () -> Unit,
 ) {
+    val dismissMethod = state.snapshot.routine.toDismissMethod()
+    val isFirstStep = state.snapshot.currentStepOrder == 1
+    val showQrInsteadOfButton = isFirstStep && dismissMethod is DismissMethod.QrScan
     var showPostponeOptions by remember { mutableStateOf(false) }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -135,54 +152,69 @@ private fun RunningContent(
             )
         }
 
-        // Centro: paso + timer
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp)
-                .verticalScroll(rememberScrollState()),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            // Icono del paso
-            Box(
+        // Centro: visor QR (si requiere QR el cue) o paso + timer (default)
+        if (showQrInsteadOfButton) {
+            QrDismissComposable(
+                expectedPayload = (dismissMethod as DismissMethod.QrScan).expectedPayload,
+                routineName = state.snapshot.routine.name,
+                currentStepTitle = state.snapshot.currentStep.title,
+                qrScanner = qrScanner,
+                validateUseCase = validateQrUseCase,
+                onDismissed = onAdvance,            // QR válido → avanza como "Ya lo hice"
+                onEmergencyDismiss = onEmergencyDismiss,
                 modifier = Modifier
-                    .size(72.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(MaterialTheme.colorScheme.primaryContainer),
-                contentAlignment = Alignment.Center,
+                    .weight(1f)
+                    .fillMaxWidth(),
+            )
+        } else {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp)
+                    .verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
             ) {
-                Icon(
-                    Icons.Filled.Check,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(40.dp),
-                )
-            }
-            Spacer(Modifier.height(22.dp))
-            Text(
-                text = state.snapshot.currentStep.title,
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-                fontWeight = FontWeight.Normal,
-            )
-            if (state.snapshot.currentStep.isOptional) {
-                Spacer(Modifier.height(8.dp))
+                // Icono del paso
+                Box(
+                    modifier = Modifier
+                        .size(72.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(MaterialTheme.colorScheme.primaryContainer),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        Icons.Filled.Check,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.size(40.dp),
+                    )
+                }
+                Spacer(Modifier.height(22.dp))
                 Text(
-                    text = "PASO OPCIONAL",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    text = state.snapshot.currentStep.title,
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                    fontWeight = FontWeight.Normal,
+                )
+                if (state.snapshot.currentStep.isOptional) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = "PASO OPCIONAL",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Spacer(Modifier.height(32.dp))
+                StepTimerRing(
+                    stepDuration = state.snapshot.currentStep.duration,
+                    remaining = state.remaining,
+                    isExpired = state.isExpired,
+                    label = formatStepDurationLabel(state.snapshot.currentStep.duration),
                 )
             }
-            Spacer(Modifier.height(32.dp))
-            StepTimerRing(
-                stepDuration = state.snapshot.currentStep.duration,
-                remaining = state.remaining,
-                isExpired = state.isExpired,
-                label = formatStepDurationLabel(state.snapshot.currentStep.duration),
-            )
         }
 
         // Acciones inferiores
@@ -219,26 +251,30 @@ private fun RunningContent(
                 }
             }
 
-            Button(
-                onClick = onAdvance,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(64.dp),
-                shape = RoundedCornerShape(999.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                ),
-            ) {
-                Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(22.dp))
-                Spacer(Modifier.width(12.dp))
-                Text(
-                    text = stringResource(R.string.step_action_done),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Medium,
-                )
+            // FR-013: el botón "Ya lo hice" NO debe estar disponible cuando
+            // el QR está activo. El visor del QR lo reemplaza como dismiss.
+            if (!showQrInsteadOfButton) {
+                Button(
+                    onClick = onAdvance,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(64.dp),
+                    shape = RoundedCornerShape(999.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                    ),
+                ) {
+                    Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(22.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Text(
+                        text = stringResource(R.string.step_action_done),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Medium,
+                    )
+                }
+                Spacer(Modifier.height(10.dp))
             }
-            Spacer(Modifier.height(10.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),

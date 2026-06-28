@@ -13,6 +13,7 @@ import com.tioben08.cue.domain.routine.Step
 import com.tioben08.cue.domain.routine.StepId
 import com.tioben08.cue.domain.routine.TimeOfDay
 import com.tioben08.cue.domain.usecases.AdvanceStepUseCase
+import com.tioben08.cue.domain.usecases.MarkEmergencyDismissUseCase
 import com.tioben08.cue.domain.usecases.PostponeStepUseCase
 import com.tioben08.cue.domain.usecases.SkipStepUseCase
 import io.mockk.coVerify
@@ -47,6 +48,7 @@ class RoutineRunViewModelTest {
     private lateinit var skipStep: SkipStepUseCase
     private lateinit var postponeStep: PostponeStepUseCase
     private lateinit var cueSilencer: CueSilencer
+    private lateinit var markEmergencyDismiss: MarkEmergencyDismissUseCase
     private val clock = object : ClockProvider {
         override fun now(): Instant = now
         override fun zoneId(): ZoneId = ZoneId.of("UTC")
@@ -61,6 +63,7 @@ class RoutineRunViewModelTest {
         skipStep = mockk(relaxed = true)
         postponeStep = mockk(relaxed = true)
         cueSilencer = mockk(relaxed = true)
+        markEmergencyDismiss = mockk(relaxed = true)
         every { executionRepository.observeActiveExecution() } returns activeFlow
     }
 
@@ -124,6 +127,22 @@ class RoutineRunViewModelTest {
         coVerify(exactly = 1) { skipStep.execute(any()) }
     }
 
+    @Test fun `onEmergencyDismiss marca emergencia, silencia cue y avanza paso`() = runTest {
+        val vm = newViewModel()
+        activeFlow.value = stubSnapshot(currentStepOrder = 1, isLastStep = false)
+
+        vm.uiState.test {
+            var state = awaitItem()
+            while (state !is RoutineRunUiState.Running) state = awaitItem()
+            vm.onEmergencyDismiss()
+            cancelAndIgnoreRemainingEvents()
+        }
+
+        coVerify(exactly = 1) { markEmergencyDismiss.execute(any()) }
+        coVerify(exactly = 1) { advanceStep.execute(any()) }
+        io.mockk.verify(exactly = 1) { cueSilencer.silence() }
+    }
+
     @Test fun `first user action silences the cue and subsequent ones do not re-silence`() = runTest {
         val vm = newViewModel()
         activeFlow.value = stubSnapshot(currentStepOrder = 1, isLastStep = false)
@@ -172,6 +191,7 @@ class RoutineRunViewModelTest {
         postponeStep = postponeStep,
         clock = clock,
         cueSilencer = cueSilencer,
+        markEmergencyDismiss = markEmergencyDismiss,
     )
 
     private fun stubSnapshot(

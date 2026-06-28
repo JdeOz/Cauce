@@ -10,6 +10,7 @@ import com.tioben08.cue.domain.execution.StepState
 import com.tioben08.cue.domain.execution.computeStepTimer
 import com.tioben08.cue.domain.routine.Routine
 import com.tioben08.cue.domain.usecases.AdvanceStepUseCase
+import com.tioben08.cue.domain.usecases.MarkEmergencyDismissUseCase
 import com.tioben08.cue.domain.usecases.PostponeStepUseCase
 import com.tioben08.cue.domain.usecases.SkipStepUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -33,6 +34,7 @@ class RoutineRunViewModel @Inject constructor(
     private val postponeStep: PostponeStepUseCase,
     private val clock: ClockProvider,
     private val cueSilencer: CueSilencer,
+    private val markEmergencyDismiss: MarkEmergencyDismissUseCase,
 ) : ViewModel() {
 
     // El cue (audio + vibración) debe parar apenas el usuario interactúa con la
@@ -118,6 +120,25 @@ class RoutineRunViewModel @Inject constructor(
         viewModelScope.launch {
             postponeStep.execute(executionId, option)
             _events.value = RoutineRunEvent.PostponedAndShouldMinimize
+        }
+    }
+
+    /**
+     * Feature 003 FR-018 — Usuario pulsó "No puedo escanear" tras 60s. Marca
+     * la ejecución como emergencia, silencia el cue (igual que las demás
+     * acciones) y avanza al siguiente paso para que la rutina no quede
+     * atascada.
+     */
+    fun onEmergencyDismiss() {
+        val current = uiState.value as? RoutineRunUiState.Running ?: return
+        val routine = current.snapshot.routine
+        val executionId = current.snapshot.executionId
+        silenceCueOnce()
+        viewModelScope.launch {
+            markEmergencyDismiss.execute(executionId)
+            val wasLastStep = current.snapshot.isLastStep
+            advanceStep.execute(executionId)
+            if (wasLastStep) showCompletedOverlay(routine)
         }
     }
 
