@@ -130,11 +130,11 @@ description: "Tasks for QR Dismiss feature implementation"
 
 ### Implementation US3
 
-- [ ] T052 [US3] En `QrDismissComposable` (extender desde T034): cuando el scanner emite `ScanResult.Error(PERMISSION_DENIED)` o `CAMERA_UNAVAILABLE` reemplazar el visor por un `Card` explicativo con CTA. Para `PERMISSION_DENIED`: botón "Abrir configuración" usa `Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))`. Para `CAMERA_UNAVAILABLE`: mensaje "Cámara no disponible — cierra la app que la esté usando". El botón "No puedo escanear" sigue apareciendo tras 60s independientemente.
-- [ ] T053 [US3] En `RoutineRunViewModel`: si el `dismissMethod` viene como `QrScanDismiss` pero el use case detecta payload vacío en runtime (estado inconsistente FR-019), degradar a `ButtonDismiss` para esa sesión + loguear el evento con `Log.w("RoutineRun", "Rutina ${id} requiere QR pero qr_payload está vacío — degradando a ButtonDismiss")`. La lógica de degradación ya vive en `Routine.toDismissMethod()`; solo añadir el log.
-- [ ] T054 [P] [US3] [Tests Instrumented] Extender `QrDismissComposableTest` con casos: emit `Error(PERMISSION_DENIED)` → verifica Card de permisos + CTA; emit `Error(CAMERA_UNAVAILABLE)` → verifica mensaje correspondiente.
-- [ ] T055 [P] [US3] [Tests] `RoutineRunViewModelInconsistentTest` en `app/src/test/java/...`: verifica que una rutina con `requiresQr=true, qrPayload=null` (caso solo posible si llega del DB tras una migración mal hecha) cae a `ButtonDismiss` sin crashear.
-- [ ] T056 [US3] Verificación manual obligatoria en POCO F5 — escenarios del runbook `qr-dismiss-manual.md` (creado en Polish T060), específicamente los casos 9-11 (permiso denegado, cámara bloqueada con mano por 60s, permiso revocado tras configurar).
+- [X] T052 [US3] `QrDismissComposable` ya cubre `ScanResult.Error(PERMISSION_DENIED)` y `CAMERA_UNAVAILABLE` con `PermissionDeniedCard` (CTA `Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, ...)`) y `CameraUnavailableCard`. Implementado durante T034.
+- [X] T053 [US3] Degradación a ButtonTap si DB inconsistente cubierta por `RoutineMapper.toDomain()` (defensa FR-019 con `runCatching { Log.w(...) }`) — implementado en T016. La cadena `Routine.toDismissMethod()` también degrada por su rama `else`. Sin necesidad de log adicional en el VM.
+- [ ] T054 [P] [US3] [Tests Instrumented] Tests de fallbacks `PERMISSION_DENIED` / `CAMERA_UNAVAILABLE` — **pendiente con device** (mismo archivo `QrDismissComposableTest` de US1).
+- [ ] T055 [P] [US3] [Tests] Test del fallback inconsistente — **cubierto parcialmente por `RoutineMapperTest` (degrada a sin-QR)**. Adicional pendiente: test específico que cargue una entity inconsistente vía DAO real y verifique que el VM no crashea. Requiere instrumented.
+- [ ] T056 [US3] Verificación manual en POCO F5 — escenarios 9-11 del runbook (T060). **Pendiente que el user lo ejecute en device cuando esté listo.**
 
 **Checkpoint**: US3 completa. Casos de fallo no dejan al usuario atrapado. Todas las US funcionan end-to-end.
 
@@ -144,14 +144,14 @@ description: "Tasks for QR Dismiss feature implementation"
 
 **Purpose**: Verificación final, docs, runbook, commit limpio.
 
-- [ ] T057 [P] Auditar logs nuevos: solo dejar el `Log.w` de FR-019 (T053). Eliminar `Log.d` exploratorios usados durante desarrollo.
-- [ ] T058 [P] Run `./gradlew :app:lint` y resolver cualquier warning nuevo introducido por esta feature. Documentar suppressions justificados (si los hay).
-- [ ] T059 [P] Run `./gradlew :app:testDebugUnitTest` y `./gradlew :app:connectedDebugAndroidTest` (con device conectado) — todos verdes. Si algún test instrumented requiere device específico, anotar en `quickstart.md`.
-- [ ] T060 Crear `docs/runbooks/qr-dismiss-manual.md` con los 11 escenarios de prueba manual del `quickstart.md` formalizados, screenshots de POCO F5 si aplica, y la checklist de validación pre-merge.
-- [ ] T061 Ejecutar el runbook completo en POCO F5 (Principio III). Adjuntar evidencia (screenshots o video) si algún caso es no trivial. Marcar como completado en el runbook.
-- [ ] T062 [P] Actualizar `CLAUDE.md`: en la sección "Permisos del manifest", marcar `CAMERA` como ✅ y añadir nota "(Feature 003 — solo requerida si el usuario activa QR)".
-- [ ] T063 [P] Actualizar `docs/architecture.md` (sección de DismissMethod) con la nueva variante y el patrón de despacho. Si la sección no existe, añadir un párrafo corto referenciando ADR-020.
-- [ ] T064 Run quickstart.md validation completa (sección "Cómo probar el path crítico") — sirve como verificación final integrada.
+- [X] T057 [P] Logs auditados: solo `Log.w` en `RoutineMapper` (FR-019), `Log.d` recuperable en `MlKitQrScanner.analyze` (DECODE_FAILED por frame, comportamiento esperado), `Log.e/w` en `MlKitQrScanner` para errores no recuperables. Sin logs exploratorios.
+- [X] T058 [P] `./gradlew :app:lint` — BUILD SUCCESSFUL. Fix: añadido `@OptIn(ExperimentalGetImage)` en `MlKitQrScanner.analyze`. Limpieza preexistente: extraídas helpers privadas `postNotification`/`postPrewarningNotif` con `@SuppressLint("MissingPermission")` justificado (defendidas via `runCatching` en cada caller).
+- [X] T059 [P] `./gradlew :app:testDebugUnitTest` — todos verdes. `:app:connectedDebugAndroidTest` requiere device — pendiente con device.
+- [X] T060 `docs/runbooks/qr-dismiss-manual.md` creado con 11 escenarios + checklist final pre-merge.
+- [ ] T061 Ejecutar runbook en POCO F5 (Principio III) — **pendiente que el user lo haga con device + QR físico**.
+- [X] T062 [P] `CLAUDE.md` tabla de permisos actualizada en Phase 1 commit (CAMERA ✅ con nota de scope).
+- [X] T063 [P] `docs/architecture.md` extendido con la variante `QrScan` en `DismissMethod` + referencia ADR-020 + comentario sobre el único punto de mapeo (Principio IV).
+- [ ] T064 Run quickstart.md validation completa — **pendiente con device**.
 
 ---
 

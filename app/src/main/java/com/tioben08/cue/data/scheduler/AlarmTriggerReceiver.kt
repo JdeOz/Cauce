@@ -131,10 +131,7 @@ class AlarmTriggerReceiver : BroadcastReceiver() {
                     .build()
 
                 runCatching {
-                    NotificationManagerCompat.from(context).notify(
-                        RoutineAlarmIds.idFor(routineId, AlarmKind.PREWARNING),
-                        notif,
-                    )
+                    postPrewarningNotif(context, routineId, notif)
                 }
             } finally {
                 pendingResult.finish()
@@ -159,6 +156,18 @@ class AlarmTriggerReceiver : BroadcastReceiver() {
             }
         }
         context.startForegroundService(serviceIntent)
+    }
+
+    @android.annotation.SuppressLint("MissingPermission")  // defendido via runCatching en el caller
+    private fun postPrewarningNotif(
+        context: android.content.Context,
+        routineId: com.tioben08.cue.domain.routine.RoutineId,
+        notif: android.app.Notification,
+    ) {
+        NotificationManagerCompat.from(context).notify(
+            RoutineAlarmIds.idFor(routineId, AlarmKind.PREWARNING),
+            notif,
+        )
     }
 
     private companion object {

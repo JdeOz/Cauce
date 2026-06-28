@@ -1,5 +1,7 @@
 package com.tioben08.cue.data.notifications
 
+import android.annotation.SuppressLint
+import android.app.Notification
 import android.content.Context
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -32,13 +34,11 @@ class OverlapNotifications @Inject constructor(
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setAutoCancel(false)
             .build()
-        runCatching {
-            NotificationManagerCompat.from(context).notify(NOTIF_WAITING_BASE + routine.id.value.toInt(), notif)
-        }
+        runCatching { postNotification(NOTIF_WAITING_BASE + routine.id.value.toInt(), notif) }
     }
 
     fun clearWaiting(routineIdValue: Long) {
-        NotificationManagerCompat.from(context).cancel(NOTIF_WAITING_BASE + routineIdValue.toInt())
+        runCatching { NotificationManagerCompat.from(context).cancel(NOTIF_WAITING_BASE + routineIdValue.toInt()) }
     }
 
     fun showLost(routine: Routine) {
@@ -51,9 +51,12 @@ class OverlapNotifications @Inject constructor(
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setAutoCancel(true)
             .build()
-        runCatching {
-            NotificationManagerCompat.from(context).notify(NOTIF_LOST_BASE + routine.id.value.toInt(), notif)
-        }
+        runCatching { postNotification(NOTIF_LOST_BASE + routine.id.value.toInt(), notif) }
+    }
+
+    @SuppressLint("MissingPermission")  // defendido via runCatching en cada caller
+    private fun postNotification(id: Int, notif: Notification) {
+        NotificationManagerCompat.from(context).notify(id, notif)
     }
 
     private companion object {

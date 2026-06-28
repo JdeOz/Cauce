@@ -88,9 +88,14 @@ data class Alarm(
 
 sealed interface DismissMethod {
     data object ButtonTap : DismissMethod
-    // Futuros: data class QrScan(val expectedPayload: String) : DismissMethod
-    // data class MathProblem(val difficulty: Difficulty) : DismissMethod
+    data class QrScan(val expectedPayload: String) : DismissMethod  // feature 003, ADR-020
+    // Futuros: data class MathProblem(val difficulty: Difficulty) : DismissMethod
 }
+
+// El mapeo Routine → DismissMethod vive en el ÚNICO punto permitido:
+// fun Routine.toDismissMethod() en domain/routine/RoutineDismissMethod.kt.
+// El `when` exhaustivo de presentation reside en DismissComposable.kt — cualquier
+// nueva variante añade rama nueva sin tocar Activity/ViewModel (Principio IV).
 ```
 
 ### Data/Local (Room)

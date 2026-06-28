@@ -107,6 +107,7 @@ class MlKitQrScanner @Inject constructor(
     // Usamos esta lambda transitoria para puentear las emisiones.
     @Volatile private var currentEmitter: ((ScanResult) -> Unit)? = null
 
+    @androidx.annotation.OptIn(androidx.camera.core.ExperimentalGetImage::class)
     private fun analyze(imageProxy: ImageProxy) {
         val mediaImage = imageProxy.image
         if (mediaImage == null) {
