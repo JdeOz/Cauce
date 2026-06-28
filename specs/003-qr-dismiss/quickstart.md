@@ -103,8 +103,8 @@ Seguir `docs/runbooks/qr-dismiss-manual.md` (a crear durante implement).
 
 ### 8. ADRs
 
-- `docs/decisions/018-qr-scanner-mlkit-camerax.md` (decisión 1 de research).
-- `docs/decisions/019-camera-permission-on-demand.md` (decisión 2 de research).
+- `docs/decisions/020-qr-scanner-mlkit-camerax.md` (decisión 1 de research).
+- `docs/decisions/021-camera-permission-on-demand.md` (decisión 2 de research).
 
 ## Cómo probar el path crítico
 

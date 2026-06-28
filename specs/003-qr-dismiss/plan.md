@@ -55,7 +55,7 @@ Añadir una variante `QrScanDismiss` al `DismissMethod` sealed interface ya exis
 |---|---|---|
 | **I. Honestidad técnica** | Sí | Versiones de CameraX y ML Kit a verificar en research.md contra docs oficiales antes de fijarlas. Trade-off bundled vs Play Services documentado con datos reales (tamaño APK, latencia, disponibilidad). |
 | **II. Clean Architecture estricta** | Sí | `QrScanner` interface en `domain/qr/`, impl en `data/qr/MlKitQrScanner`. `DismissMethod.QrScanDismiss` en `domain/` sin imports Android. Toggle/UI en `presentation/`. ViewModels nunca tocan CameraX/ML Kit directamente. |
-| **III. Fiabilidad alarma invariante** | Sí — toca path crítico | **ADR-018 (lib scanner)** justifica decisión. **ADR-019 (permiso cámara on-demand)** justifica no agregar al onboarding. Verificación manual obligatoria en POCO F5 documentada en `docs/runbooks/qr-dismiss-manual.md`. Tests instrumentados para `QrDismissComposable` y `QrRegisterScreen`. |
+| **III. Fiabilidad alarma invariante** | Sí — toca path crítico | **ADR-020 (lib scanner)** justifica decisión. **ADR-021 (permiso cámara on-demand)** justifica no agregar al onboarding. Verificación manual obligatoria en POCO F5 documentada en `docs/runbooks/qr-dismiss-manual.md`. Tests instrumentados para `QrDismissComposable` y `QrRegisterScreen`. |
 | **IV. Extensibilidad DismissMethod** | Sí — esta feature ES el primer uso real | `QrScanDismiss(expectedPayload: String)` añadida como variante. El `when` exhaustivo sobre `DismissMethod` vive ÚNICAMENTE en `DismissComposable`. `RoutineRunActivity` NO se toca. `RoutineRunViewModel` se extiende mínimamente para (a) exponer `dismissMethod` como propiedad polimórfica del UiState y (b) ofrecer handler genérico `onEmergencyDismiss` reutilizable por cualquier futura variante con fallback — NUNCA contiene `when` sobre tipo concreto ni lógica específica de QR (eso vive en `QrDismissComposable`). Si la feature requiriera un `when` o lógica de variante en la Activity/VM, la feature está mal diseñada. |
 | **V. Diagnóstico antes que parche** | Sí | El bug raíz era "botón trivialmente fácil de tapear dormido" (feedback real semanas de uso). La fix de raíz es endurecer el método, no añadir confirmaciones extra al botón actual. Solución alineada con la causa. |
 | **VI. Entrega limpia** | Sí | Sin código legacy del `ButtonDismiss` "comentado por si acaso". `ButtonDismiss` sigue vivo como variante válida (default cuando `requires_qr = false`); no se mantiene fork. |
@@ -150,8 +150,8 @@ app/src/androidTest/java/...                   (instrumented)
 
 docs/
 ├── decisions/
-│   ├── 018-qr-scanner-mlkit-camerax.md       [NEW] ADR librería
-│   └── 019-camera-permission-on-demand.md    [NEW] ADR estrategia de permiso
+│   ├── 020-qr-scanner-mlkit-camerax.md       [NEW] ADR librería (renumerado, 018/019 ya tomadas)
+│   └── 021-camera-permission-on-demand.md    [NEW] ADR estrategia de permiso
 └── runbooks/
     └── qr-dismiss-manual.md                  [NEW] guía de prueba manual en POCO F5
 ```

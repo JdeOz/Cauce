@@ -27,14 +27,14 @@
 | **Camera2 API directa** | API low-level, mucho más boilerplate. CameraX abstrae lifecycle, rotación, selección de cámara, configuración de imagen. Sin justificación para descender a Camera2. |
 | **Implementación propia con OpenCV** | Overkill total. OpenCV añade ~30 MB al APK. ML Kit es estrictamente superior para este caso. |
 
-### Versiones a fijar (verificar en research final antes de tasks)
+### Versiones verificadas (2026-06-26 — T001)
 
-- `androidx.camera:camera-camera2:1.x.x` — versión estable más reciente compatible con compileSdk 36
-- `androidx.camera:camera-lifecycle:1.x.x`
-- `androidx.camera:camera-view:1.x.x`
-- `com.google.mlkit:barcode-scanning:17.x.x` — versión estable bundled
+- `androidx.camera:camera-camera2:1.6.1` — última estable mayo 2026 (1.7.0-alpha existe; descartado por inestabilidad). Fuente: developer.android.com/jetpack/androidx/releases/camera.
+- `androidx.camera:camera-lifecycle:1.6.1`
+- `androidx.camera:camera-view:1.6.1`
+- `com.google.mlkit:barcode-scanning:17.3.0` — variante bundled (offline, sin Play Services). Fuente: developers.google.com/ml-kit/vision/barcode-scanning/android.
 
-**Pendiente para Phase 0 final**: confirmar versiones exactas contra `developer.android.com/jetpack/androidx/releases/camera` y `developers.google.com/ml-kit/vision/barcode-scanning/android` al momento de añadir a `app/build.gradle.kts` durante implement. Mejor verificar entonces (versiones actualizadas) que fijar ahora y desactualizar.
+Versiones aplicadas en T002 a `gradle/libs.versions.toml` y `app/build.gradle.kts`.
 
 ### Trade-offs aceptados
 
@@ -72,7 +72,7 @@
 
 ### Documentado en
 
-ADR-019 a crear en `docs/decisions/`.
+ADR-021 a crear en `docs/decisions/` (018 y 019 ya estaban tomadas — renumerado a 020 / 021).
 
 ---
 

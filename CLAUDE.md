@@ -94,6 +94,7 @@ Cableados:
 - `SYSTEM_ALERT_WINDOW` ✅
 - `VIBRATE` ✅
 - `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` ✅
+- `CAMERA` ✅ (Feature 003 — sólo requerida si el usuario activa "Requerir QR" en alguna rutina; on-demand, no en onboarding, ADR-021)
 
 Pendientes (futuras features):
 - `LOCKED_BOOT_COMPLETED` (no requiere uses-permission; el receiver lo declara con `directBootAware=true`)

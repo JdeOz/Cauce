@@ -25,11 +25,11 @@ description: "Tasks for QR Dismiss feature implementation"
 
 **Purpose**: Dependencias y permisos base. Sin tocar código de dominio aún.
 
-- [ ] T001 Verificar versiones más recientes estables de CameraX (`androidx.camera:camera-{camera2,lifecycle,view}`) y ML Kit (`com.google.mlkit:barcode-scanning`) contra `developer.android.com/jetpack/androidx/releases/camera` y `developers.google.com/ml-kit/vision/barcode-scanning/android`. Anotar las versiones exactas en `research.md` (sección "Verificaciones obligatorias").
-- [ ] T002 Añadir las dependencias verificadas en T001 a `gradle/libs.versions.toml` y referenciarlas en `app/build.gradle.kts`. Ejecutar `./gradlew :app:assembleDebug` para validar resolución sin warnings nuevos.
-- [ ] T003 [P] Añadir `<uses-permission android:name="android.permission.CAMERA" />` y `<uses-feature android:name="android.hardware.camera.any" android:required="false" />` en `app/src/main/AndroidManifest.xml`. Actualizar la tabla de permisos en `CLAUDE.md` para reflejar el cambio.
-- [ ] T004 [P] Crear placeholder `docs/decisions/018-qr-scanner-mlkit-camerax.md` siguiendo `docs/decisions/000-template-adr.md` con la decisión 1 del `research.md` (ML Kit bundled + CameraX). Contenido completo, no stub.
-- [ ] T005 [P] Crear placeholder `docs/decisions/019-camera-permission-on-demand.md` con la decisión 2 del `research.md` (permiso on-demand, no en onboarding).
+- [X] T001 Verificar versiones más recientes estables de CameraX (`androidx.camera:camera-{camera2,lifecycle,view}`) y ML Kit (`com.google.mlkit:barcode-scanning`) contra `developer.android.com/jetpack/androidx/releases/camera` y `developers.google.com/ml-kit/vision/barcode-scanning/android`. Anotar las versiones exactas en `research.md` (sección "Verificaciones obligatorias"). **Resultado**: CameraX 1.6.1, ML Kit 17.3.0 (bundled, offline).
+- [X] T002 Añadir las dependencias verificadas en T001 a `gradle/libs.versions.toml` y referenciarlas en `app/build.gradle.kts`. Ejecutar `./gradlew :app:assembleDebug` para validar resolución sin warnings nuevos.
+- [X] T003 [P] Añadir `<uses-permission android:name="android.permission.CAMERA" />` y `<uses-feature android:name="android.hardware.camera.any" android:required="false" />` en `app/src/main/AndroidManifest.xml`. Actualizar la tabla de permisos en `CLAUDE.md` para reflejar el cambio.
+- [X] T004 [P] Crear `docs/decisions/020-qr-scanner-mlkit-camerax.md` siguiendo `docs/decisions/000-template-adr.md` con la decisión 1 del `research.md` (ML Kit bundled + CameraX). Contenido completo, no stub.
+- [X] T005 [P] Crear `docs/decisions/021-camera-permission-on-demand.md` con la decisión 2 del `research.md` (permiso on-demand, no en onboarding).
 
 **Checkpoint**: Setup listo. Build verde con dependencias resueltas.
 
@@ -158,7 +158,7 @@ description: "Tasks for QR Dismiss feature implementation"
 - [ ] T060 Crear `docs/runbooks/qr-dismiss-manual.md` con los 11 escenarios de prueba manual del `quickstart.md` formalizados, screenshots de POCO F5 si aplica, y la checklist de validación pre-merge.
 - [ ] T061 Ejecutar el runbook completo en POCO F5 (Principio III). Adjuntar evidencia (screenshots o video) si algún caso es no trivial. Marcar como completado en el runbook.
 - [ ] T062 [P] Actualizar `CLAUDE.md`: en la sección "Permisos del manifest", marcar `CAMERA` como ✅ y añadir nota "(Feature 003 — solo requerida si el usuario activa QR)".
-- [ ] T063 [P] Actualizar `docs/architecture.md` (sección de DismissMethod) con la nueva variante y el patrón de despacho. Si la sección no existe, añadir un párrafo corto referenciando ADR-018.
+- [ ] T063 [P] Actualizar `docs/architecture.md` (sección de DismissMethod) con la nueva variante y el patrón de despacho. Si la sección no existe, añadir un párrafo corto referenciando ADR-020.
 - [ ] T064 Run quickstart.md validation completa (sección "Cómo probar el path crítico") — sirve como verificación final integrada.
 
 ---
