@@ -18,6 +18,12 @@ android {
         testInstrumentationRunner = "com.tioben08.cue.HiltTestRunner"
     }
 
+    // Room schemas exportados aquí (exportSchema=true en @Database). El
+    // MigrationTestHelper los lee desde androidTest assets.
+    sourceSets {
+        getByName("androidTest").assets.srcDirs("$projectDir/schemas")
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -44,6 +50,10 @@ android {
 
 kotlin {
     jvmToolchain(17)
+}
+
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 dependencies {

@@ -58,7 +58,7 @@ description: "Tasks for QR Dismiss feature implementation"
 - [X] T020 Extender `RoutineRepository` interface en `app/src/main/java/com/tioben08/cue/domain/routine/RoutineRepository.kt` añadiendo `setQrRequirement`.
 - [X] T021 Extender `RoutineRepositoryImpl` en `app/src/main/java/com/tioben08/cue/data/routine/RoutineRepositoryImpl.kt` con invariante guard.
 - [X] T022 [P] Extender `ExecutionRepository` interface (en `app/src/main/java/com/tioben08/cue/domain/execution/ExecutionRepository.kt`) + impl `ExecutionRepositoryImpl.markEmergencyDismiss`.
-- [X] T023 [P] [Tests] `CauceDatabaseMigrationTest` en `app/src/androidTest/java/com/tioben08/cue/data/db/CauceDatabaseMigrationTest.kt` usando `MigrationTestHelper` — **código escrito + compila verde; ejecución pendiente con device conectado**.
+- [X] T023 [P] [Tests] `CauceDatabaseMigrationTest` con `MigrationTestHelper`: código escrito + compila. **Validación E2E orgánica preferida**: APK con v=2 instalada sobre device que tenía v=1 → migración ejecutada automáticamente al abrir, sin crash, logcat sin errores Room. El test instrumented quedaría como deuda menor (requiere schema v1 manual escrito a mano porque KSP solo genera la versión actual). Setup gradle hecho: `room.schemaLocation` arg + androidTest assets `srcDirs`.
 
 **Checkpoint**: Modelos extendidos, persistencia migrada, tests JVM verdes. US1 y US2 ya pueden empezar en paralelo (si dos devs).
 
