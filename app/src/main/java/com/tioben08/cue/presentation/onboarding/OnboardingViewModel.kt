@@ -18,12 +18,32 @@ class OnboardingViewModel @Inject constructor(
     private val _step = MutableStateFlow(OnboardingStep.Welcome)
     val step: StateFlow<OnboardingStep> = _step.asStateFlow()
 
-    private val _hyperOsAcknowledged = MutableStateFlow(false)
-    val hyperOsAcknowledged: StateFlow<Boolean> = _hyperOsAcknowledged.asStateFlow()
+    fun goNext() {
+        _step.value = when (_step.value) {
+            OnboardingStep.Welcome -> OnboardingStep.Permissions
+            OnboardingStep.Permissions -> OnboardingStep.HyperOs
+            OnboardingStep.HyperOs -> OnboardingStep.StartSmall
+            OnboardingStep.StartSmall -> OnboardingStep.StartSmall
+        }
+    }
 
-    fun goToPermissions() { _step.value = OnboardingStep.Permissions }
-    fun goToStartSmall() { _step.value = OnboardingStep.StartSmall }
-    fun markHyperOsAcknowledged() { _hyperOsAcknowledged.value = true }
+    /** Retorna true si pudo retroceder, false si ya estaba en el primer slide. */
+    fun goBack(): Boolean {
+        val previous = when (_step.value) {
+            OnboardingStep.Welcome -> null
+            OnboardingStep.Permissions -> OnboardingStep.Welcome
+            OnboardingStep.HyperOs -> OnboardingStep.Permissions
+            OnboardingStep.StartSmall -> OnboardingStep.HyperOs
+        }
+        return if (previous != null) {
+            _step.value = previous
+            true
+        } else false
+    }
+
+    fun jumpTo(step: OnboardingStep) {
+        _step.value = step
+    }
 
     fun finish(onComplete: () -> Unit) {
         viewModelScope.launch {
@@ -33,4 +53,4 @@ class OnboardingViewModel @Inject constructor(
     }
 }
 
-enum class OnboardingStep { Welcome, Permissions, StartSmall }
+enum class OnboardingStep { Welcome, Permissions, HyperOs, StartSmall }
