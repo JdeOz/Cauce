@@ -5,9 +5,13 @@ import android.content.Context
 import androidx.core.content.getSystemService
 import androidx.work.WorkManager
 import com.tioben08.cue.core.time.ClockProvider
+import com.tioben08.cue.data.scheduler.AndroidPostponedRingScheduler
+import com.tioben08.cue.data.scheduler.AndroidStaleRoutineMonitor
 import com.tioben08.cue.data.scheduling.AndroidRoutineScheduler
 import com.tioben08.cue.data.time.SystemClockProvider
+import com.tioben08.cue.domain.scheduling.PostponedRingScheduler
 import com.tioben08.cue.domain.scheduling.RoutineScheduler
+import com.tioben08.cue.domain.scheduling.StaleRoutineMonitor
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -44,4 +48,12 @@ abstract class SchedulingBindsModule {
     @Binds
     @Singleton
     abstract fun bindRoutineScheduler(impl: AndroidRoutineScheduler): RoutineScheduler
+
+    @Binds
+    @Singleton
+    abstract fun bindPostponedRingScheduler(impl: AndroidPostponedRingScheduler): PostponedRingScheduler
+
+    @Binds
+    @Singleton
+    abstract fun bindStaleRoutineMonitor(impl: AndroidStaleRoutineMonitor): StaleRoutineMonitor
 }

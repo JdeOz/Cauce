@@ -4,6 +4,7 @@ import com.tioben08.cue.core.time.ClockProvider
 import com.tioben08.cue.domain.execution.ExecutionId
 import com.tioben08.cue.domain.execution.ExecutionRepository
 import com.tioben08.cue.domain.routine.RoutineId
+import com.tioben08.cue.domain.scheduling.StaleRoutineMonitor
 import java.time.Instant
 import javax.inject.Inject
 
@@ -23,11 +24,14 @@ import javax.inject.Inject
 class StartRoutineUseCase @Inject constructor(
     private val executionRepository: ExecutionRepository,
     private val clock: ClockProvider,
+    private val staleRoutineMonitor: StaleRoutineMonitor,
 ) {
     suspend fun execute(routineId: RoutineId, triggeredAt: Instant = clock.now()): Outcome {
         val active = executionRepository.getActiveExecution()
         return if (active == null) {
             val id = executionRepository.startExecution(routineId, triggeredAt)
+            // Feature 003 fix: vigila que la rutina no quede Running > 60 min.
+            staleRoutineMonitor.start(id, triggeredAt)
             Outcome.Started(id)
         } else {
             val id = executionRepository.startWaitingExecution(routineId, triggeredAt)

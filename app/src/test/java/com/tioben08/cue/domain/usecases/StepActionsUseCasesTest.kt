@@ -3,6 +3,7 @@ package com.tioben08.cue.domain.usecases
 import com.tioben08.cue.domain.execution.ExecutionId
 import com.tioben08.cue.domain.execution.ExecutionRepository
 import com.tioben08.cue.domain.execution.PostponeOption
+import com.tioben08.cue.domain.scheduling.PostponedRingScheduler
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
@@ -33,15 +34,10 @@ class StepActionsUseCasesTest {
     }
 
     @Test fun `postpone delegates with the chosen option`() = runTest {
-        val useCase = PostponeStepUseCase(repo)
+        val scheduler = mockk<PostponedRingScheduler>(relaxed = true)
+        val useCase = PostponeStepUseCase(repo, scheduler)
         useCase.execute(executionId, PostponeOption.FiveMin)
         coVerify(exactly = 1) { repo.postponeStep(executionId, PostponeOption.FiveMin) }
-    }
-
-    @Test fun `postpone with TenMin delegates with TenMin option`() = runTest {
-        val useCase = PostponeStepUseCase(repo)
-        useCase.execute(executionId, PostponeOption.TenMin)
-        coVerify(exactly = 1) { repo.postponeStep(executionId, PostponeOption.TenMin) }
     }
 
     @Test fun `abandon delegates to repository abandonExecution`() = runTest {

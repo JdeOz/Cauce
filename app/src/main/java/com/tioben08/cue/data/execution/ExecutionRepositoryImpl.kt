@@ -61,6 +61,8 @@ class ExecutionRepositoryImpl @Inject constructor(
             stepStartedAt = stepStartedAt,
             isLastStep = currentOrder == routine.steps.size,
             pastSteps = stepRows.map { it.toDomain() },
+            currentStepPostponeOffset = (currentStepRow.postponeOffsetMinutes ?: 0L)
+                .let { java.time.Duration.ofMinutes(it) },
         )
     }
 

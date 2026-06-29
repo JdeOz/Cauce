@@ -24,7 +24,6 @@ import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.Snooze
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -46,7 +45,6 @@ import androidx.compose.ui.unit.dp
 import com.tioben08.cue.R
 import com.tioben08.cue.domain.alarm.DismissMethod
 import com.tioben08.cue.domain.execution.PostponeOption
-import com.tioben08.cue.domain.qr.QrScanner
 import com.tioben08.cue.domain.routine.toDismissMethod
 import com.tioben08.cue.domain.usecases.ValidateQrAttemptUseCase
 import com.tioben08.cue.presentation.routine.now.SegmentedProgress
@@ -60,7 +58,6 @@ fun RoutineRunScreen(
     onSkip: () -> Unit,
     onPostpone: (PostponeOption) -> Unit,
     onCloseCompleted: () -> Unit,
-    qrScanner: QrScanner,
     validateQrUseCase: ValidateQrAttemptUseCase,
     onEmergencyDismiss: () -> Unit,
     onMinimize: () -> Unit = {},
@@ -79,7 +76,6 @@ fun RoutineRunScreen(
                 onSkip = onSkip,
                 onPostpone = onPostpone,
                 onMinimize = onMinimize,
-                qrScanner = qrScanner,
                 validateQrUseCase = validateQrUseCase,
                 onEmergencyDismiss = onEmergencyDismiss,
             )
@@ -98,14 +94,12 @@ private fun RunningContent(
     onSkip: () -> Unit,
     onPostpone: (PostponeOption) -> Unit,
     onMinimize: () -> Unit,
-    qrScanner: QrScanner,
     validateQrUseCase: ValidateQrAttemptUseCase,
     onEmergencyDismiss: () -> Unit,
 ) {
     val dismissMethod = state.snapshot.routine.toDismissMethod()
     val isFirstStep = state.snapshot.currentStepOrder == 1
     val showQrInsteadOfButton = isFirstStep && dismissMethod is DismissMethod.QrScan
-    var showPostponeOptions by remember { mutableStateOf(false) }
 
     Column(modifier = Modifier.fillMaxSize()) {
         // Header mínimo
@@ -158,7 +152,6 @@ private fun RunningContent(
                 expectedPayload = (dismissMethod as DismissMethod.QrScan).expectedPayload,
                 routineName = state.snapshot.routine.name,
                 currentStepTitle = state.snapshot.currentStep.title,
-                qrScanner = qrScanner,
                 validateUseCase = validateQrUseCase,
                 onDismissed = onAdvance,            // QR válido → avanza como "Ya lo hice"
                 onEmergencyDismiss = onEmergencyDismiss,
@@ -223,34 +216,6 @@ private fun RunningContent(
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp, vertical = 16.dp),
         ) {
-            if (showPostponeOptions) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    FilledTonalButton(
-                        onClick = {
-                            onPostpone(PostponeOption.FiveMin)
-                            showPostponeOptions = false
-                        },
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        Text(stringResource(R.string.postpone_5min))
-                    }
-                    FilledTonalButton(
-                        onClick = {
-                            onPostpone(PostponeOption.TenMin)
-                            showPostponeOptions = false
-                        },
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        Text(stringResource(R.string.postpone_10min))
-                    }
-                }
-            }
-
             // FR-013: el botón "Ya lo hice" NO debe estar disponible cuando
             // el QR está activo. El visor del QR lo reemplaza como dismiss.
             if (!showQrInsteadOfButton) {
@@ -275,17 +240,23 @@ private fun RunningContent(
                 }
                 Spacer(Modifier.height(10.dp))
             }
+            // Posponer simplificado: 5 min, una sola vez por paso. Si ya
+            // pospusiste, el botón queda deshabilitado.
+            val alreadyPostponed = state.snapshot.currentStepPostponeOffset.toMinutes() > 0L
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 TextButton(
-                    onClick = { showPostponeOptions = !showPostponeOptions },
+                    onClick = { onPostpone(PostponeOption.FiveMin) },
+                    enabled = !alreadyPostponed,
                     modifier = Modifier.weight(1f),
                 ) {
                     Icon(Icons.Filled.Snooze, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.step_action_postpone))
+                    Text(
+                        text = if (alreadyPostponed) "Pospuesto" else "Posponer 5 min",
+                    )
                 }
                 TextButton(
                     onClick = onSkip,
