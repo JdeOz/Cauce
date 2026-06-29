@@ -1,6 +1,5 @@
 package com.tioben08.cue.presentation.routine.detail
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.tioben08.cue.domain.routine.Routine
@@ -8,25 +7,28 @@ import com.tioben08.cue.domain.routine.RoutineId
 import com.tioben08.cue.domain.routine.RoutineRepository
 import com.tioben08.cue.domain.usecases.RegisterQrForRoutineUseCase
 import com.tioben08.cue.domain.usecases.RemoveQrFromRoutineUseCase
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 const val DETAIL_ROUTINE_ID_KEY = "routineId"
 
-@HiltViewModel
-class RoutineDetailViewModel @Inject constructor(
-    savedStateHandle: SavedStateHandle,
+@HiltViewModel(assistedFactory = RoutineDetailViewModel.Factory::class)
+class RoutineDetailViewModel @AssistedInject constructor(
+    @Assisted private val routineIdValue: Long,
     private val routineRepository: RoutineRepository,
     private val registerQrForRoutine: RegisterQrForRoutineUseCase,
     private val removeQrFromRoutine: RemoveQrFromRoutineUseCase,
 ) : ViewModel() {
 
-    private val routineIdValue: Long = checkNotNull(savedStateHandle.get<Long>(DETAIL_ROUTINE_ID_KEY)) {
-        "RoutineDetail debe recibir $DETAIL_ROUTINE_ID_KEY: Long en SavedStateHandle."
+    @AssistedFactory
+    interface Factory {
+        fun create(routineId: Long): RoutineDetailViewModel
     }
 
     private val _routine = MutableStateFlow<Routine?>(null)

@@ -14,7 +14,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.tioben08.cue.domain.qr.QrScanner
 import com.tioben08.cue.domain.usecases.ValidateQrAttemptUseCase
 import com.tioben08.cue.theme.CueTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -34,7 +33,6 @@ class RoutineRunActivity : ComponentActivity() {
 
     private val viewModel: RoutineRunViewModel by viewModels()
 
-    @Inject lateinit var qrScanner: QrScanner
     @Inject lateinit var validateQrUseCase: ValidateQrAttemptUseCase
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -81,7 +79,6 @@ class RoutineRunActivity : ComponentActivity() {
                             viewModel.dismissCompletedOverlay()
                             finish()
                         },
-                        qrScanner = qrScanner,
                         validateQrUseCase = validateQrUseCase,
                         onEmergencyDismiss = viewModel::onEmergencyDismiss,
                         onMinimize = { moveTaskToBack(true) },

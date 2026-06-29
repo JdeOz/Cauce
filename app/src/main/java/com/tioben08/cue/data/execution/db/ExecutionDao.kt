@@ -38,6 +38,11 @@ interface ExecutionDao {
     @Query("DELETE FROM routine_executions WHERE scheduled_for_day < :today")
     suspend fun deleteExecutionsOlderThan(today: String): Int
 
+    /** Solo para testing (debug builds via EXTRA_FORCE). Borra la ejecución
+     *  de una rutina específica para el día dado, si existe. */
+    @Query("DELETE FROM routine_executions WHERE routine_id = :routineId AND scheduled_for_day = :day")
+    suspend fun deleteByRoutineAndDay(routineId: Long, day: String): Int
+
     /**
      * Feature 003 FR-018 — marca la ejecución como apagada por el botón de
      * emergencia "No puedo escanear" tras 60s sin escaneo exitoso. NO cambia

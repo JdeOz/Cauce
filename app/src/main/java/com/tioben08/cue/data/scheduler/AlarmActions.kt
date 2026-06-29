@@ -21,6 +21,13 @@ object AlarmActions {
      * la rutina (advance/skip/postpone) — el cue ya cumplió su función.
      */
     const val ACTION_SILENCE = "com.tioben08.cue.action.SILENCE"
+
+    /**
+     * Solo testing/debug: si está presente y vale true, AlarmTriggerReceiver
+     * saltea el check de "ventana 15min" y dispara la rutina aunque no sea
+     * su hora. Solo se acepta del receiver exported=true de debug builds.
+     */
+    const val EXTRA_FORCE = "alarm.force"
     const val EXTRA_ALARM_ID = "alarm.id"
     const val EXTRA_ALARM_LABEL = "alarm.label"
     const val EXTRA_DISMISS_METHOD_KIND = "alarm.dismissMethod.kind"

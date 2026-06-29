@@ -33,7 +33,17 @@ class RoutineForegroundNotification @Inject constructor(
     private val clock: ClockProvider,
 ) {
 
-    fun build(context: Context, snapshot: ActiveExecutionSnapshot): Notification {
+    /**
+     * @param withFullScreenIntent si true, usa canal HIGH + setFullScreenIntent
+     *        para que Android 15+ lance la activity sobre el lock screen
+     *        bypaseando BAL_BLOCK. Solo usar durante el cue ringing inicial.
+     *        Para updates de paso posteriores → false (canal LOW silencioso).
+     */
+    fun build(
+        context: Context,
+        snapshot: ActiveExecutionSnapshot,
+        withFullScreenIntent: Boolean = false,
+    ): Notification {
         val timer = computeStepTimer(
             stepDuration = snapshot.currentStep.duration,
             startedAt = snapshot.stepStartedAt,
@@ -62,7 +72,13 @@ class RoutineForegroundNotification @Inject constructor(
             formatMmSs(timer.remaining),
         )
 
-        return NotificationCompat.Builder(context, CueApplication.CHANNEL_ROUTINES_RUNNING)
+        val channel = if (withFullScreenIntent) {
+            CueApplication.CHANNEL_ROUTINES_CUE_RINGING
+        } else {
+            CueApplication.CHANNEL_ROUTINES_RUNNING
+        }
+
+        val builder = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentTitle(title)
             .setContentText(text)
@@ -72,7 +88,13 @@ class RoutineForegroundNotification @Inject constructor(
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(tapPi)
-            .build()
+
+        if (withFullScreenIntent) {
+            builder.setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setFullScreenIntent(tapPi, true)
+        }
+
+        return builder.build()
     }
 
     private fun formatMmSs(d: java.time.Duration): String {

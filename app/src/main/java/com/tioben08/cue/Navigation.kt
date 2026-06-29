@@ -1,5 +1,6 @@
 package com.tioben08.cue
 
+import android.content.Intent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -7,18 +8,20 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
-import com.tioben08.cue.domain.qr.QrScanner
 import com.tioben08.cue.presentation.routine.day.DayTimelineScreen
 import com.tioben08.cue.presentation.routine.detail.RoutineDetailScreen
 import com.tioben08.cue.presentation.routine.list.RoutineListScreen
 import com.tioben08.cue.presentation.routine.now.NowScreen
+import com.tioben08.cue.presentation.routine.run.RoutineRunActivity
 
 @Composable
-fun MainNavigation(qrScanner: QrScanner) {
+fun MainNavigation() {
     val backStack = rememberNavBackStack(Main)
+    val context = LocalContext.current
 
     NavDisplay(
         backStack = backStack,
@@ -29,10 +32,16 @@ fun MainNavigation(qrScanner: QrScanner) {
                     modifier = Modifier.safeDrawingPadding(),
                     onOpenRoutineList = { backStack.add(RoutineList) },
                     onOpenDayTimeline = { backStack.add(DayTimeline) },
-                    // Cuando hay rutina activa, abrir vuelve a la full-screen.
-                    // Por ahora no-op; cuando llegue el wiring vía PendingIntent
-                    // desde la notif persistente, este botón la relanzará.
-                    onOpenActiveRoutine = {},
+                    onOpenActiveRoutine = {
+                        // Relanza la activity full-screen de la rutina activa.
+                        // Si no hay rutina Running, RoutineRunActivity detecta
+                        // state=Idle y se cierra solo.
+                        context.startActivity(
+                            Intent(context, RoutineRunActivity::class.java).apply {
+                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                            }
+                        )
+                    },
                 )
             }
             entry<RoutineList> {
@@ -41,10 +50,10 @@ fun MainNavigation(qrScanner: QrScanner) {
                     onOpenDetail = { id -> backStack.add(RoutineDetail(id.value)) },
                 )
             }
-            entry<RoutineDetail> { _ ->
+            entry<RoutineDetail> { entry ->
                 RoutineDetailScreen(
+                    routineId = entry.routineId,
                     onBack = { backStack.removeLastOrNull() },
-                    qrScanner = qrScanner,
                     modifier = Modifier.safeDrawingPadding(),
                 )
             }

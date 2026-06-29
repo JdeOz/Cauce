@@ -13,18 +13,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import com.tioben08.cue.domain.qr.QrScanner
 import com.tioben08.cue.presentation.onboarding.OnboardingFlow
 import com.tioben08.cue.theme.CueTheme
 import dagger.hilt.android.AndroidEntryPoint
-import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
     private val viewModel: MainViewModel by viewModels()
-
-    @Inject lateinit var qrScanner: QrScanner
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,7 +28,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             CueTheme {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    Root(viewModel = viewModel, qrScanner = qrScanner)
+                    Root(viewModel = viewModel)
                 }
             }
         }
@@ -40,7 +36,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun Root(viewModel: MainViewModel, qrScanner: QrScanner) {
+private fun Root(viewModel: MainViewModel) {
     val onboardingCompleted by viewModel.onboardingCompleted.collectAsState()
 
     when (onboardingCompleted) {
@@ -54,7 +50,7 @@ private fun Root(viewModel: MainViewModel, qrScanner: QrScanner) {
             )
         }
         true -> {
-            MainNavigation(qrScanner = qrScanner)
+            MainNavigation()
         }
     }
 }

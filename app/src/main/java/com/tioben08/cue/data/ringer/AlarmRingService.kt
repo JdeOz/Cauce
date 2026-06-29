@@ -70,6 +70,11 @@ class AlarmRingService : Service() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var observerJob: Job? = null
 
+    // Mientras es true: la notif usa canal HIGH + FSI para mantener viable el
+    // launch full-screen sobre lock screen (Android 15+ BAL_BLOCK fix).
+    // Pasa a false cuando ACTION_SILENCE silencia el audio.
+    @Volatile private var cueIsRinging: Boolean = false
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -85,6 +90,7 @@ class AlarmRingService : Service() {
     private fun handleRing(intent: Intent) {
         if (isRunningInternal) return
         isRunningInternal = true
+        cueIsRinging = true
 
         val routineIdValue = intent.getLongExtra(AlarmActions.EXTRA_ROUTINE_ID, -1L)
         val isRoutineFlow = routineIdValue >= 0L
@@ -154,7 +160,11 @@ class AlarmRingService : Service() {
                                 stopSelfCleanly()
                                 return@collectLatest
                             }
-                            val notif = notificationBuilder.build(this@AlarmRingService, snapshot)
+                            val notif = notificationBuilder.build(
+                                this@AlarmRingService,
+                                snapshot,
+                                withFullScreenIntent = cueIsRinging,
+                            )
                             updateNotification(notif)
                         }
                     }
@@ -207,6 +217,7 @@ class AlarmRingService : Service() {
      * audio + vibración + wake lock. Idempotente: llamar dos veces no rompe.
      */
     private fun handleSilence() {
+        cueIsRinging = false
         runCatching { alarmRinger.stop() }
         runCatching { vibrator.cancel() }
         runCatching { wakeLock?.takeIf { it.isHeld }?.release() }
@@ -246,16 +257,25 @@ class AlarmRingService : Service() {
             intent = Intent(this, RoutineRunActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         )
-        return androidx.core.app.NotificationCompat.Builder(this, com.tioben08.cue.CueApplication.CHANNEL_ROUTINES_RUNNING)
+        // Feature 003 fix: canal HIGH + setFullScreenIntent para que Android
+        // 15+ permita lanzar la activity sobre lock screen bypaseando
+        // BAL_BLOCK. Sin esto, el cue suena pero la pantalla full-screen
+        // nunca aparece (caso real reportado por el user en POCO F5).
+        return androidx.core.app.NotificationCompat.Builder(
+            this,
+            com.tioben08.cue.CueApplication.CHANNEL_ROUTINES_CUE_RINGING,
+        )
             .setSmallIcon(com.tioben08.cue.R.drawable.ic_launcher_foreground)
             .setContentTitle(label.ifBlank { "Cauce" })
             .setContentText("Iniciando…")
             .setCategory(androidx.core.app.NotificationCompat.CATEGORY_ALARM)
+            .setPriority(androidx.core.app.NotificationCompat.PRIORITY_HIGH)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSound(null)
             .setVisibility(androidx.core.app.NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(openActivityPi)
+            .setFullScreenIntent(openActivityPi, true)
             .build()
     }
 

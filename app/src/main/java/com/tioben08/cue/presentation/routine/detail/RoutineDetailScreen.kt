@@ -44,7 +44,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.tioben08.cue.R
-import com.tioben08.cue.domain.qr.QrScanner
 import com.tioben08.cue.domain.routine.DemonstrationImage
 import com.tioben08.cue.domain.routine.Routine
 import com.tioben08.cue.domain.routine.Step
@@ -54,10 +53,13 @@ import java.time.Duration
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RoutineDetailScreen(
+    routineId: Long,
     onBack: () -> Unit,
-    qrScanner: QrScanner,
     modifier: Modifier = Modifier,
-    viewModel: RoutineDetailViewModel = hiltViewModel(),
+    viewModel: RoutineDetailViewModel = hiltViewModel<RoutineDetailViewModel, RoutineDetailViewModel.Factory>(
+        key = "routine-detail-$routineId",
+        creationCallback = { factory -> factory.create(routineId) },
+    ),
 ) {
     val routine by viewModel.routine.collectAsState()
     val showQrDialog by viewModel.showQrRegisterDialog.collectAsState()
@@ -97,7 +99,6 @@ fun RoutineDetailScreen(
 
     if (showQrDialog) {
         QrRegisterDialog(
-            qrScanner = qrScanner,
             onConfirmed = viewModel::onQrRegistered,
             onDismissed = viewModel::onQrRegisterDismissed,
         )

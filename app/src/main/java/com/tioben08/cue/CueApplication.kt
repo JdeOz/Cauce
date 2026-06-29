@@ -80,6 +80,18 @@ class CueApplication : Application(), Configuration.Provider {
     private fun createRoutineChannels() {
         val nm = getSystemService(NotificationManager::class.java)
 
+        // Canal HIGH para el momento del cue (audio sonando, full-screen
+        // activity debe lanzarse). Sin sonido propio (el audio lo emite el
+        // MediaPlayer aparte). Necesario para que setFullScreenIntent
+        // saltee BAL_BLOCK en Android 15+.
+        ensureChannel(
+            nm,
+            id = CHANNEL_ROUTINES_CUE_RINGING,
+            nameRes = R.string.notif_channel_cue_ringing_name,
+            descriptionRes = R.string.notif_channel_cue_ringing_description,
+            importance = NotificationManager.IMPORTANCE_HIGH,
+            silent = true,
+        )
         ensureChannel(
             nm,
             id = CHANNEL_ROUTINES_RUNNING,
@@ -140,6 +152,8 @@ class CueApplication : Application(), Configuration.Provider {
 
         // Feature 002 — canales nuevos
         const val CHANNEL_ROUTINES_RUNNING = "routines_running"
+        // Feature 003 — canal HIGH para el cue ringing (FSI launch en Android 15+).
+        const val CHANNEL_ROUTINES_CUE_RINGING = "routines_cue_ringing"
         const val CHANNEL_ROUTINES_PREWARNING = "routines_prewarning"
         const val CHANNEL_ROUTINES_WAITING = "routines_waiting"
         const val CHANNEL_ROUTINES_LOST = "routines_lost"

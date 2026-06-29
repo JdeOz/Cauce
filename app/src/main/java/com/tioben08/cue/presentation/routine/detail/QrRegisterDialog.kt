@@ -4,7 +4,6 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.camera.view.PreviewView
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,38 +25,29 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.core.content.ContextCompat
-import com.tioben08.cue.domain.qr.QrScanner
-import com.tioben08.cue.domain.qr.ScanResult
-import kotlinx.coroutines.flow.collectLatest
+import com.tioben08.cue.presentation.qr.QrCameraPreview
 
 /**
  * Feature 003 US2 — Dialog modal que pide el permiso de cámara on-demand y
  * abre el visor para registrar un QR como llave de la rutina.
  *
  * Flujo:
- * 1. Si permiso no concedido → pide permiso vía `ActivityResultContracts`.
- *    Si el usuario lo niega → cierra el dialog con cancel implícito (el
- *    caller revierte el toggle).
+ * 1. Si permiso no concedido → pide permiso. Si lo niega → cierra el dialog.
  * 2. Si permiso concedido → arranca el visor.
  * 3. Al detectar primer QR → muestra preview truncada + botones Confirmar /
  *    Reescanear / Cancelar (FR-004).
  * 4. Confirmar → callback `onConfirmed(payload)`.
- * 5. Reescanear → vuelve al paso 2 (visor activo).
- * 6. Cancelar / back → callback `onDismissed`.
  */
 @Composable
 fun QrRegisterDialog(
-    qrScanner: QrScanner,
     onConfirmed: (String) -> Unit,
     onDismissed: () -> Unit,
 ) {
@@ -90,9 +80,7 @@ fun QrRegisterDialog(
                 .padding(8.dp),
             shape = RoundedCornerShape(20.dp),
         ) {
-            Column(
-                modifier = Modifier.padding(20.dp),
-            ) {
+            Column(modifier = Modifier.padding(20.dp)) {
                 Text(
                     text = "Registrar QR",
                     style = MaterialTheme.typography.titleLarge,
@@ -107,7 +95,7 @@ fun QrRegisterDialog(
                 Spacer(Modifier.height(16.dp))
 
                 if (hasCameraPermission) {
-                    ScannerBody(qrScanner = qrScanner, onConfirmed = onConfirmed)
+                    ScannerBody(onConfirmed = onConfirmed)
                 } else {
                     Text(
                         text = "Esperando permiso de cámara…",
@@ -135,41 +123,24 @@ fun QrRegisterDialog(
 }
 
 @Composable
-private fun ScannerBody(
-    qrScanner: QrScanner,
-    onConfirmed: (String) -> Unit,
-) {
+private fun ScannerBody(onConfirmed: (String) -> Unit) {
     var detectedPayload by remember { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(detectedPayload) {
-        if (detectedPayload != null) return@LaunchedEffect  // pausa scan cuando hay preview
-        qrScanner.observe().collectLatest { result ->
-            if (result is ScanResult.Ok) {
-                detectedPayload = result.payload
-            }
-        }
-    }
-
     if (detectedPayload == null) {
-        // Visor
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(280.dp)
                 .clip(RoundedCornerShape(12.dp)),
         ) {
-            AndroidView(
-                factory = { ctx ->
-                    PreviewView(ctx).apply {
-                        implementationMode = PreviewView.ImplementationMode.COMPATIBLE
-                        scaleType = PreviewView.ScaleType.FILL_CENTER
-                    }
+            QrCameraPreview(
+                onQrDetected = { payload ->
+                    if (detectedPayload == null) detectedPayload = payload
                 },
                 modifier = Modifier.fillMaxWidth().height(280.dp),
             )
         }
     } else {
-        // Preview truncada del payload + botones (FR-004)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -208,6 +179,5 @@ private fun ScannerBody(
     }
 }
 
-/** Trunca a 40 chars + "…" para vista previa de UI (FR-004). */
 private fun previewOf(payload: String): String =
     if (payload.length <= 40) payload else payload.take(40) + "…"

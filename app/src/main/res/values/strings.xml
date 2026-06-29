@@ -67,6 +67,8 @@
     <string name="onboarding_start_small_finish">Entendido, empezar</string>
 
     <!-- Canales de notificación -->
+    <string name="notif_channel_cue_ringing_name">Alarma sonando</string>
+    <string name="notif_channel_cue_ringing_description">Notificación de alta prioridad durante el cue de una rutina. Permite abrir la pantalla completa sobre el lock screen (Android 15+).</string>
     <string name="notif_channel_running_name">Rutina en curso</string>
     <string name="notif_channel_running_description">Muestra el paso actual mientras hay una rutina activa.</string>
     <string name="notif_channel_prewarning_name">Pre-avisos de rutinas</string>

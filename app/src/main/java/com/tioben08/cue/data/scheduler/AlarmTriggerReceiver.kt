@@ -12,6 +12,7 @@ import com.tioben08.cue.MainActivity
 import com.tioben08.cue.R
 import com.tioben08.cue.core.PendingIntents
 import com.tioben08.cue.core.time.ClockProvider
+import com.tioben08.cue.data.execution.db.ExecutionDao
 import com.tioben08.cue.data.ringer.AlarmRingService
 import com.tioben08.cue.domain.routine.RoutineId
 import com.tioben08.cue.domain.routine.RoutineRepository
@@ -41,6 +42,7 @@ class AlarmTriggerReceiver : BroadcastReceiver() {
     @Inject lateinit var routineRepository: RoutineRepository
     @Inject lateinit var shouldFireRoutineNow: ShouldFireRoutineNowUseCase
     @Inject lateinit var clock: ClockProvider
+    @Inject lateinit var executionDao: ExecutionDao  // solo para EXTRA_FORCE reset
 
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
@@ -78,10 +80,17 @@ class AlarmTriggerReceiver : BroadcastReceiver() {
                     LocalTime.of(routine.triggerTime.hour, routine.triggerTime.minute),
                 ).atZone(clock.zoneId()).toInstant()
 
-                if (!shouldFireRoutineNow.execute(scheduledFor, clock.now())) {
+                val force = intent.getBooleanExtra(AlarmActions.EXTRA_FORCE, false)
+                if (!force && !shouldFireRoutineNow.execute(scheduledFor, clock.now())) {
                     Log.i(TAG, "${routine.name}: fuera de ventana 15min — se considera perdida hoy")
                     // El marcado como `Lost` y reprograma se hace en Polish (T093).
                     return@launch
+                }
+                if (force) {
+                    // Borra ejecución previa del día si existe (testing).
+                    val today = LocalDate.now(clock.zoneId()).toString()
+                    val deleted = executionDao.deleteByRoutineAndDay(routineId.value, today)
+                    Log.w(TAG, "${routine.name}: TRIGGER FORZADO via EXTRA_FORCE (testing). Borradas $deleted ejecuciones previas de hoy.")
                 }
 
                 val serviceIntent = Intent(context, AlarmRingService::class.java).apply {
