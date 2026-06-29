@@ -16,6 +16,8 @@ import com.tioben08.cue.data.execution.db.ExecutionDao
 import com.tioben08.cue.data.ringer.AlarmRingService
 import com.tioben08.cue.domain.routine.RoutineId
 import com.tioben08.cue.domain.routine.RoutineRepository
+import com.tioben08.cue.domain.scheduling.WakeUpScheduler
+import com.tioben08.cue.domain.wakeup.WakeUpAlarmRepository
 import com.tioben08.cue.domain.scheduling.AlarmKind
 import com.tioben08.cue.domain.scheduling.RoutineAlarmIds
 import com.tioben08.cue.domain.usecases.ShouldFireRoutineNowUseCase
@@ -43,13 +45,50 @@ class AlarmTriggerReceiver : BroadcastReceiver() {
     @Inject lateinit var shouldFireRoutineNow: ShouldFireRoutineNowUseCase
     @Inject lateinit var clock: ClockProvider
     @Inject lateinit var executionDao: ExecutionDao  // solo para EXTRA_FORCE reset
+    @Inject lateinit var wakeUpAlarmRepository: WakeUpAlarmRepository
+    @Inject lateinit var wakeUpScheduler: WakeUpScheduler
 
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
             AlarmActions.ACTION_ROUTINE_TRIGGER -> handleRoutineTrigger(context, intent)
             AlarmActions.ACTION_PREWARNING -> handlePrewarning(context, intent)
             AlarmActions.ACTION_TRIGGER_ALARM -> handleLegacyAlarm(context, intent)
+            AlarmActions.ACTION_WAKEUP_STAGE_ONE -> handleWakeUpStage(context, AlarmActions.WAKEUP_STAGE_ONE)
+            AlarmActions.ACTION_WAKEUP_STAGE_TWO -> handleWakeUpStage(context, AlarmActions.WAKEUP_STAGE_TWO)
             else -> Log.w(TAG, "Acción desconocida: ${intent.action}")
+        }
+    }
+
+    // ── Feature 004: despertador en 2 etapas ────────────────────────
+
+    private fun handleWakeUpStage(context: Context, stageMarker: String) {
+        val pendingResult = goAsync()
+        scope.launch {
+            try {
+                val alarm = wakeUpAlarmRepository.get()
+                if (!alarm.isEnabled) {
+                    Log.d(TAG, "WakeUp stage $stageMarker pero despertador desactivado — ignorando")
+                    return@launch
+                }
+
+                val serviceIntent = Intent(context, AlarmRingService::class.java).apply {
+                    action = AlarmActions.ACTION_RING
+                    putExtra(AlarmActions.EXTRA_WAKEUP_STAGE, stageMarker)
+                    putExtra(AlarmActions.EXTRA_ALARM_LABEL, "Despertador")
+                }
+                context.startForegroundService(serviceIntent)
+
+                // Tras disparar Stage 2 (apagada via QR o emergencia), el
+                // scheduler natural se reprograma para mañana en su ciclo
+                // normal. Aquí, tras Stage 1, NO reprogramamos — Stage 2 ya
+                // está programada del momento del scheduleAlarm. Tras Stage 2,
+                // reprograma todo el ciclo para mañana.
+                if (stageMarker == AlarmActions.WAKEUP_STAGE_TWO) {
+                    wakeUpScheduler.scheduleAlarm(alarm)
+                }
+            } finally {
+                pendingResult.finish()
+            }
         }
     }
 

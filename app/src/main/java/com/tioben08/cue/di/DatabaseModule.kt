@@ -5,6 +5,7 @@ import com.tioben08.cue.data.db.CauceDatabase
 import com.tioben08.cue.data.execution.db.ExecutionDao
 import com.tioben08.cue.data.onboarding.db.OnboardingStateDao
 import com.tioben08.cue.data.routine.db.RoutineDao
+import com.tioben08.cue.data.wakeup.db.WakeUpAlarmDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -24,4 +25,5 @@ object DatabaseModule {
     @Provides fun provideRoutineDao(db: CauceDatabase): RoutineDao = db.routineDao()
     @Provides fun provideExecutionDao(db: CauceDatabase): ExecutionDao = db.executionDao()
     @Provides fun provideOnboardingStateDao(db: CauceDatabase): OnboardingStateDao = db.onboardingStateDao()
+    @Provides fun provideWakeUpAlarmDao(db: CauceDatabase): WakeUpAlarmDao = db.wakeUpAlarmDao()
 }

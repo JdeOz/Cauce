@@ -17,6 +17,8 @@ import com.tioben08.cue.data.routine.db.RoutineEnabledStateEntity
 import com.tioben08.cue.data.routine.db.RoutineEntity
 import com.tioben08.cue.data.routine.db.RoutineSeeder
 import com.tioben08.cue.data.routine.db.StepEntity
+import com.tioben08.cue.data.wakeup.db.WakeUpAlarmDao
+import com.tioben08.cue.data.wakeup.db.WakeUpAlarmEntity
 
 @Database(
     entities = [
@@ -26,8 +28,9 @@ import com.tioben08.cue.data.routine.db.StepEntity
         RoutineExecutionEntity::class,
         StepExecutionEntity::class,
         OnboardingStateEntity::class,
+        WakeUpAlarmEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -36,6 +39,7 @@ abstract class CauceDatabase : RoomDatabase() {
     abstract fun routineDao(): RoutineDao
     abstract fun executionDao(): ExecutionDao
     abstract fun onboardingStateDao(): OnboardingStateDao
+    abstract fun wakeUpAlarmDao(): WakeUpAlarmDao
 
     companion object {
         const val NAME = "cauce.db"
@@ -55,6 +59,37 @@ abstract class CauceDatabase : RoomDatabase() {
         }
 
         /**
+         * Feature 004: aditiva. Crea tabla wake_up_alarms (single row) +
+         * añade columna wake_up_migration_done a onboarding_state.
+         */
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS wake_up_alarms (
+                        id INTEGER NOT NULL PRIMARY KEY,
+                        stage_one_hour INTEGER NOT NULL,
+                        stage_one_minute INTEGER NOT NULL,
+                        gap_minutes INTEGER NOT NULL DEFAULT 15,
+                        qr_payload TEXT,
+                        is_enabled INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    """
+                    INSERT OR IGNORE INTO wake_up_alarms
+                        (id, stage_one_hour, stage_one_minute, gap_minutes, qr_payload, is_enabled)
+                    VALUES (1, 7, 45, 15, NULL, 0)
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    "ALTER TABLE onboarding_state ADD COLUMN wake_up_migration_done INTEGER NOT NULL DEFAULT 0"
+                )
+            }
+        }
+
+        /**
          * Construye la instancia única en device-protected storage (ADR-016)
          * para que `BootCompletedReceiver` con `directBootAware=true` pueda
          * leer/escribir sin esperar al unlock del dispositivo.
@@ -62,7 +97,7 @@ abstract class CauceDatabase : RoomDatabase() {
         fun build(context: Context): CauceDatabase {
             val deviceProtectedCtx = context.createDeviceProtectedStorageContext()
             return Room.databaseBuilder(deviceProtectedCtx, CauceDatabase::class.java, NAME)
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .addCallback(SeedCallback)
                 .build()
         }
@@ -72,6 +107,15 @@ abstract class CauceDatabase : RoomDatabase() {
         override fun onCreate(db: SupportSQLiteDatabase) {
             super.onCreate(db)
             RoutineSeeder.seedAll(db)
+            // Feature 004: insertar default row del despertador en fresh
+            // install (la migración hace lo mismo para usuarios existentes).
+            db.execSQL(
+                """
+                INSERT OR IGNORE INTO wake_up_alarms
+                    (id, stage_one_hour, stage_one_minute, gap_minutes, qr_payload, is_enabled)
+                VALUES (1, 7, 45, 15, NULL, 0)
+                """.trimIndent()
+            )
         }
     }
 }

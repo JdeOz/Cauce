@@ -34,7 +34,7 @@ import java.util.concurrent.Executors
  *                     múltiples veces para el mismo QR (cada frame que lo
  *                     reconoce). El consumer deduplica si le importa.
  */
-@OptIn(ExperimentalGetImage::class)
+@androidx.annotation.OptIn(ExperimentalGetImage::class)
 @Composable
 fun QrCameraPreview(
     onQrDetected: (String) -> Unit,
@@ -94,7 +94,7 @@ fun QrCameraPreview(
     )
 }
 
-@OptIn(ExperimentalGetImage::class)
+@androidx.annotation.OptIn(ExperimentalGetImage::class)
 private fun processBarcodes(
     imageProxy: ImageProxy,
     scanner: com.google.mlkit.vision.barcode.BarcodeScanner,

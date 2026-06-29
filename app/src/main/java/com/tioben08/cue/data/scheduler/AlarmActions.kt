@@ -28,6 +28,14 @@ object AlarmActions {
      * su hora. Solo se acepta del receiver exported=true de debug builds.
      */
     const val EXTRA_FORCE = "alarm.force"
+
+    // Feature 004: despertador en 2 etapas.
+    const val ACTION_WAKEUP_STAGE_ONE = "com.tioben08.cue.action.WAKEUP_STAGE_ONE"
+    const val ACTION_WAKEUP_STAGE_TWO = "com.tioben08.cue.action.WAKEUP_STAGE_TWO"
+    /** "STAGE_ONE" o "STAGE_TWO" — extra leído por AlarmRingService. */
+    const val EXTRA_WAKEUP_STAGE = "wakeup.stage"
+    const val WAKEUP_STAGE_ONE = "STAGE_ONE"
+    const val WAKEUP_STAGE_TWO = "STAGE_TWO"
     const val EXTRA_ALARM_ID = "alarm.id"
     const val EXTRA_ALARM_LABEL = "alarm.label"
     const val EXTRA_DISMISS_METHOD_KIND = "alarm.dismissMethod.kind"

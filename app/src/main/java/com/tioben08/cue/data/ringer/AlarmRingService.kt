@@ -58,6 +58,7 @@ class AlarmRingService : Service() {
     @Inject lateinit var vibrator: Vibrator
     @Inject lateinit var powerManager: PowerManager
     @Inject lateinit var notificationBuilder: RoutineForegroundNotification
+    @Inject lateinit var wakeUpNotificationBuilder: WakeUpNotification
     @Inject lateinit var executionRepository: ExecutionRepository
     @Inject lateinit var routineRepository: RoutineRepository
     @Inject lateinit var startRoutineUseCase: StartRoutineUseCase
@@ -92,6 +93,13 @@ class AlarmRingService : Service() {
         isRunningInternal = true
         cueIsRinging = true
 
+        // Feature 004: si viene EXTRA_WAKEUP_STAGE, es despertador (no rutina).
+        val wakeUpStage = intent.getStringExtra(AlarmActions.EXTRA_WAKEUP_STAGE)
+        if (wakeUpStage != null) {
+            handleWakeUpRing(wakeUpStage)
+            return
+        }
+
         val routineIdValue = intent.getLongExtra(AlarmActions.EXTRA_ROUTINE_ID, -1L)
         val isRoutineFlow = routineIdValue >= 0L
 
@@ -122,6 +130,52 @@ class AlarmRingService : Service() {
         } else {
             // Legacy degradado: solo abre MainActivity.
             launchActivity(Intent(this, MainActivity::class.java))
+        }
+    }
+
+    /**
+     * Feature 004: despertador.
+     *
+     * StageOne: notif del canal `wake_up_stage_one` con action "Apagar",
+     *   audio (a través del ringer normal). NO abre activity full-screen.
+     *
+     * StageTwo: misma mecánica que el cue de rutina con QR — full audio +
+     *   vibración + FSI vía canal `routines_cue_ringing` + lanza
+     *   RoutineRunActivity en modo "wakeup stage two" para mostrar visor QR.
+     */
+    private fun handleWakeUpRing(stage: String) {
+        val isStageOne = stage == AlarmActions.WAKEUP_STAGE_ONE
+
+        // FGS arranca con notif del canal correspondiente.
+        startForeground(
+            RoutineForegroundNotification.NOTIFICATION_ID,
+            wakeUpNotificationBuilder.build(this, stage),
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED,
+        )
+
+        wakeLock = powerManager.newWakeLock(
+            PowerManager.PARTIAL_WAKE_LOCK,
+            WAKE_LOCK_TAG,
+        ).apply { acquire(WAKE_LOCK_TIMEOUT_MS) }
+
+        alarmRinger.start()
+        if (!isStageOne) {
+            vibrator.vibrate(
+                VibrationEffect.createWaveform(
+                    longArrayOf(800L, 400L),
+                    intArrayOf(255, 0),
+                    0,
+                )
+            )
+        }
+
+        // StageOne NO lanza activity (notif visible es suficiente).
+        // StageTwo SÍ lanza activity full-screen vía FSI de la notif.
+        if (!isStageOne) {
+            val activityIntent = Intent(this, com.tioben08.cue.presentation.wakeup.WakeUpStageTwoActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            }
+            launchActivity(activityIntent)
         }
     }
 

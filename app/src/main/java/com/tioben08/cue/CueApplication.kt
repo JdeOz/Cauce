@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import com.tioben08.cue.domain.execution.ExecutionRepository
+import com.tioben08.cue.domain.usecases.InitializeWakeUpAlarmFromLegacyUseCase
 import com.tioben08.cue.domain.usecases.ReprogramAllAlarmsUseCase
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
@@ -20,6 +21,7 @@ class CueApplication : Application(), Configuration.Provider {
     @Inject lateinit var reprogramAllAlarms: ReprogramAllAlarmsUseCase
     @Inject lateinit var executionRepository: ExecutionRepository
     @Inject lateinit var workerFactory: HiltWorkerFactory
+    @Inject lateinit var initializeWakeUpAlarmFromLegacy: InitializeWakeUpAlarmFromLegacyUseCase
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
@@ -40,6 +42,8 @@ class CueApplication : Application(), Configuration.Provider {
             // en MVP — el día anterior no importa para la UI).
             runCatching { executionRepository.purgeOldExecutions() }
             runCatching { reprogramAllAlarms.execute() }
+            // Feature 004: migra QR de Matutina al despertador si aplica (one-shot).
+            runCatching { initializeWakeUpAlarmFromLegacy.executeIfNeeded() }
         }
     }
 
@@ -89,6 +93,18 @@ class CueApplication : Application(), Configuration.Provider {
             id = CHANNEL_ROUTINES_CUE_RINGING,
             nameRes = R.string.notif_channel_cue_ringing_name,
             descriptionRes = R.string.notif_channel_cue_ringing_description,
+            importance = NotificationManager.IMPORTANCE_HIGH,
+            silent = true,
+        )
+        // Feature 004: etapa 1 del despertador. HIGH para que suene heads-up
+        // pero SIN FullScreenIntent (no abre pantalla completa, solo notif
+        // visible con action button "Apagar"). El audio lo emite MediaPlayer
+        // aparte; setSound(null) aquí para que el canal no duplique.
+        ensureChannel(
+            nm,
+            id = CHANNEL_WAKE_UP_STAGE_ONE,
+            nameRes = R.string.notif_channel_wake_up_stage_one_name,
+            descriptionRes = R.string.notif_channel_wake_up_stage_one_description,
             importance = NotificationManager.IMPORTANCE_HIGH,
             silent = true,
         )
@@ -154,6 +170,8 @@ class CueApplication : Application(), Configuration.Provider {
         const val CHANNEL_ROUTINES_RUNNING = "routines_running"
         // Feature 003 — canal HIGH para el cue ringing (FSI launch en Android 15+).
         const val CHANNEL_ROUTINES_CUE_RINGING = "routines_cue_ringing"
+        // Feature 004 — canal HIGH sin FSI para etapa 1 del despertador.
+        const val CHANNEL_WAKE_UP_STAGE_ONE = "wake_up_stage_one"
         const val CHANNEL_ROUTINES_PREWARNING = "routines_prewarning"
         const val CHANNEL_ROUTINES_WAITING = "routines_waiting"
         const val CHANNEL_ROUTINES_LOST = "routines_lost"

@@ -16,4 +16,6 @@ data class OnboardingStateEntity(
     val id: Int = 1,
     @ColumnInfo(name = "is_completed") val isCompleted: Boolean,
     @ColumnInfo(name = "completed_at") val completedAt: Long?,
+    @ColumnInfo(name = "wake_up_migration_done", defaultValue = "0")
+    val wakeUpMigrationDone: Boolean = false,
 )

@@ -69,6 +69,11 @@
     <!-- Canales de notificación -->
     <string name="notif_channel_cue_ringing_name">Alarma sonando</string>
     <string name="notif_channel_cue_ringing_description">Notificación de alta prioridad durante el cue de una rutina. Permite abrir la pantalla completa sobre el lock screen (Android 15+).</string>
+    <string name="notif_channel_wake_up_stage_one_name">Despertador suave</string>
+    <string name="notif_channel_wake_up_stage_one_description">Etapa 1 del despertador: notificación visible con audio para iniciar el despertar gradual. NO abre pantalla completa.</string>
+    <string name="notif_wake_up_stage_one_title">Hora de despertar (suave)</string>
+    <string name="notif_wake_up_stage_one_text">Apaga esta alarma para seguir durmiendo un poco más. En 15 min sonará la alarma con QR.</string>
+    <string name="notif_wake_up_stage_one_dismiss_action">Apagar</string>
     <string name="notif_channel_running_name">Rutina en curso</string>
     <string name="notif_channel_running_description">Muestra el paso actual mientras hay una rutina activa.</string>
     <string name="notif_channel_prewarning_name">Pre-avisos de rutinas</string>

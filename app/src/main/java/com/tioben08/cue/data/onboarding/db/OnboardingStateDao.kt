@@ -14,4 +14,10 @@ interface OnboardingStateDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(state: OnboardingStateEntity)
+
+    @Query("SELECT * FROM onboarding_state WHERE id = 1 LIMIT 1")
+    suspend fun get(): OnboardingStateEntity?
+
+    @Query("UPDATE onboarding_state SET wake_up_migration_done = 1 WHERE id = 1")
+    suspend fun markWakeUpMigrationDone()
 }

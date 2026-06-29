@@ -123,6 +123,9 @@ fun NowScreenContent(
             .verticalScroll(rememberScrollState())
             .padding(vertical = 8.dp),
     ) {
+        // Feature 004: tarjeta del despertador siempre visible arriba.
+        com.tioben08.cue.presentation.wakeup.WakeUpAlarmCard()
+        Spacer(Modifier.height(12.dp))
         when (state) {
             NowUiState.Loading -> Spacer(Modifier.fillMaxSize())
             is NowUiState.Ready -> when (val s = state.state) {
