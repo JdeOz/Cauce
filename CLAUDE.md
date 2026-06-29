@@ -167,5 +167,5 @@ Rename-Item "$env:USERPROFILE\.claude\projects\C--Users-jdoba-Documents-Proyecto
 - `@.specify/memory/constitution.md` — constitution del proyecto (Spec Kit)
 
 <!-- SPECKIT START -->
-Active plan: `@specs/003-qr-dismiss/plan.md`
+Active plan: `@specs/004-wake-up-alarm/plan.md`
 <!-- SPECKIT END -->

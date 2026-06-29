@@ -1,0 +1,134 @@
+---
+
+description: "Tasks for Wake-Up Alarm feature implementation"
+---
+
+# Tasks: Wake-Up Alarm
+
+**Input**: Design documents from `/specs/004-wake-up-alarm/`
+
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/, quickstart.md, `docs/research/habit-science-findings.md`
+
+**Tests**: Tests JVM obligatorios por Constitución VII. Tests instrumented mínimos (solo migración Room).
+
+**Organization**: Tasks por user story (US1 = cue 2 etapas; US2 = configurar despertador; US3 = rutina matutina desacoplada).
+
+## Format: `[ID] [P?] [Story] Description`
+
+---
+
+## Phase 1: Setup (Shared Infrastructure)
+
+- [ ] T001 [P] Crear canal nuevo `wake_up_stage_one` en `app/src/main/java/com/tioben08/cue/CueApplication.kt`: `IMPORTANCE_HIGH`, sin FSI. Strings nuevos en `strings.xml`.
+- [ ] T002 [P] Crear placeholder `docs/decisions/022-wake-up-alarm-two-stage.md` con la decisión técnica (modelo + reuso de DismissMethod + scheduler).
+
+**Checkpoint**: build verde con canal nuevo. ADR creada.
+
+---
+
+## Phase 2: Foundational (Domain + Persistencia)
+
+- [ ] T003 [Foundational] Crear `WakeUpAlarmId` value class en `app/src/main/java/com/tioben08/cue/domain/wakeup/WakeUpAlarmId.kt`.
+- [ ] T004 [Foundational] Crear `WakeUpStage` sealed en `app/src/main/java/com/tioben08/cue/domain/wakeup/WakeUpStage.kt` con `StageOne` y `StageTwo`.
+- [ ] T005 [Foundational] Crear `WakeUpAlarm` data class en `app/src/main/java/com/tioben08/cue/domain/wakeup/WakeUpAlarm.kt` con invariantes (init) según `data-model.md`. Incluir computed `stageTwoTime`.
+- [ ] T006 [P] [Foundational] [Tests] `WakeUpAlarmTest` (`app/src/test/java/com/tioben08/cue/domain/wakeup/WakeUpAlarmTest.kt`): cubre invariantes + stageTwoTime (incluso cruzando medianoche).
+- [ ] T007 [Foundational] Crear `Routine.dismissMethodForStage(stage)` ... NO — se hace en `WakeUpAlarm`. Crear `WakeUpAlarm.dismissMethodForStage(stage: WakeUpStage): DismissMethod` en archivo separado `WakeUpAlarmDismissMethod.kt` (pure function).
+- [ ] T008 [P] [Foundational] [Tests] `WakeUpAlarmDismissMethodTest`: verifica StageOne → ButtonTap, StageTwo → QrScan, error si isEnabled=false en StageTwo.
+- [ ] T009 [Foundational] Crear `WakeUpAlarmRepository` interface en `app/src/main/java/com/tioben08/cue/domain/wakeup/WakeUpAlarmRepository.kt` con `observe()`, `get()`, `upsert(alarm)`, `clear()`.
+- [ ] T010 [Foundational] Crear `WakeUpAlarmEntity` en `app/src/main/java/com/tioben08/cue/data/wakeup/db/WakeUpAlarmEntity.kt` con `@Entity tableName="wake_up_alarms"`, single-row, columnas según data-model.md.
+- [ ] T011 [Foundational] Crear `WakeUpAlarmDao` en `app/src/main/java/com/tioben08/cue/data/wakeup/db/WakeUpAlarmDao.kt` con `observe()`, `get()`, `@Upsert upsert(entity)`.
+- [ ] T012 [Foundational] Crear `WakeUpAlarmMapper` en `app/src/main/java/com/tioben08/cue/data/wakeup/WakeUpAlarmMapper.kt`.
+- [ ] T013 [Foundational] Crear `WakeUpAlarmRepositoryImpl` en `app/src/main/java/com/tioben08/cue/data/wakeup/WakeUpAlarmRepositoryImpl.kt`. Implementa la interface.
+- [ ] T014 [Foundational] Bumpear `CauceDatabase` versión a 3 + agregar `MIGRATION_2_3` (CREATE TABLE wake_up_alarms + INSERT default row) + registrar DAO. En `app/src/main/java/com/tioben08/cue/data/db/CauceDatabase.kt`.
+- [ ] T015 [P] [Foundational] [Tests Instrumented] `CauceDatabaseMigrationV3Test` en `app/src/androidTest/java/com/tioben08/cue/data/db/`: valida v2 → v3 sin pérdida + crea wake_up_alarms con default row.
+- [ ] T016 [Foundational] Añadir `OnboardingStateEntity.wakeUpMigrationDone` columna (migración v3 incluye este ALTER también).
+- [ ] T017 [Foundational] Crear `WakeUpModule` Hilt en `app/src/main/java/com/tioben08/cue/di/WakeUpModule.kt` con `@Binds WakeUpAlarmRepository → WakeUpAlarmRepositoryImpl`.
+
+**Checkpoint**: dominio + persistencia listos. Tests verdes.
+
+---
+
+## Phase 3: User Story 1 — Despertar con 2 alarmas + QR (P1) 🎯
+
+**Goal**: que las 2 etapas suenen correctamente con el comportamiento esperado.
+
+### Implementation US1
+
+- [ ] T018 [US1] Crear `WakeUpScheduler` interface en `app/src/main/java/com/tioben08/cue/domain/scheduling/WakeUpScheduler.kt` (`scheduleAlarm(alarm)`, `cancelAlarm()`).
+- [ ] T019 [US1] Modificar `AlarmActions.kt`: añadir `ACTION_WAKEUP_STAGE_ONE`, `ACTION_WAKEUP_STAGE_TWO`, `EXTRA_WAKEUP_STAGE` (String: "STAGE_ONE" / "STAGE_TWO"). Documentar.
+- [ ] T020 [US1] Crear `AndroidWakeUpScheduler` en `app/src/main/java/com/tioben08/cue/data/scheduler/AndroidWakeUpScheduler.kt` con `setAlarmClock` para ambas etapas. Calcular próximo trigger (hoy si aún no pasó, sino mañana). PendingIntents con request codes únicos.
+- [ ] T021 [US1] Bind en `SchedulingModule.kt`: `WakeUpScheduler → AndroidWakeUpScheduler`.
+- [ ] T022 [US1] Modificar `AlarmTriggerReceiver` para manejar `ACTION_WAKEUP_STAGE_ONE` y `ACTION_WAKEUP_STAGE_TWO`. Lee el `WakeUpAlarmRepository`, valida que esté `isEnabled`, lanza `AlarmRingService` con `EXTRA_WAKEUP_STAGE` correspondiente.
+- [ ] T023 [US1] Modificar `AlarmRingService.handleRing()` para reconocer `EXTRA_WAKEUP_STAGE`:
+  - StageOne: arranca FGS con notif del canal `wake_up_stage_one` (sin FSI), audio MEDIO (volumen reducido). Action button "Apagar" en la notif que envía `ACTION_DISMISS`.
+  - StageTwo: arranca FGS con notif canal `routines_cue_ringing` (FSI activo, como feature 003), full audio, lanza la activity full-screen con visor QR.
+- [ ] T024 [US1] Crear/modificar `RoutineForegroundNotification` o nueva `WakeUpForegroundNotification` que construya la notif suave de etapa 1.
+- [ ] T025 [US1] Modificar `RoutineRunActivity` (o crear flujo paralelo) para que al recibir el extra de StageTwo, configure el `DismissMethod` como `QrScan(qrPayload)` extraído del repo de WakeUp en lugar del repo de Routine. **Decisión a tomar en implementación**: ¿extender `RoutineRunActivity` o crear `WakeUpStageTwoActivity` separada? Preferido: extender la existente para reusar `QrDismissComposable`. El activity recibe extra para saber si es wakeup o routine.
+- [ ] T026 [US1] Cuando la etapa 2 se apaga (QR escaneado o emergencia tras 60s), reschedule del despertador para mañana (próximo día). Asegurar idempotencia (si ya está programado, cancel+reprogram).
+- [ ] T027 [P] [US1] [Tests] `WakeUpAlarmRepositoryImplTest` (instrumented Room): cubrir upsert + get + observe.
+- [ ] T028 [P] [US1] Manual: verificar en POCO F5 que la etapa 1 suena con notif visible sin full-screen, y la etapa 2 con full-screen + QR.
+
+**Checkpoint**: US1 completo. El despertador funciona end-to-end vía adb broadcast de testing.
+
+---
+
+## Phase 4: User Story 2 — Configurar despertador desde UI (P1)
+
+### Implementation US2
+
+- [ ] T029 [US2] Crear `GetWakeUpAlarmUseCase`, `ConfigureWakeUpAlarmUseCase`, `RegisterWakeUpQrUseCase` en `domain/usecases/`. El `Configure` invoca `WakeUpScheduler.scheduleAlarm(alarm)` o `cancelAlarm()`.
+- [ ] T030 [P] [US2] [Tests] Tests JVM para los 3 use cases con mocks.
+- [ ] T031 [US2] Crear `WakeUpAlarmViewModel` HiltViewModel en `presentation/wakeup/`.
+- [ ] T032 [US2] Crear `WakeUpAlarmCard` composable en `presentation/wakeup/` (tarjeta horizontal con hora + switch + tap para configurar).
+- [ ] T033 [US2] Crear `WakeUpAlarmConfigDialog` composable en `presentation/wakeup/`. Reusa `QrRegisterDialog` para el QR.
+- [ ] T034 [US2] Integrar `WakeUpAlarmCard` en `NowScreen` como header (antes de las rutinas).
+- [ ] T035 [P] [US2] [Tests] `WakeUpAlarmViewModelTest` JVM: cubre flow de toggle, registro QR, save.
+
+**Checkpoint**: US2 completo. El user puede configurar el despertador desde la UI.
+
+---
+
+## Phase 5: User Story 3 — Rutina matutina desacoplada (P2)
+
+### Implementation US3
+
+- [ ] T036 [US3] Crear `InitializeWakeUpAlarmFromLegacyUseCase` en `domain/usecases/`. Lee Matutina; si tiene QR, copia al WakeUpAlarm con hora default 7:45 + isEnabled=true, y nullifica QR en Matutina. Usa flag `wake_up_migration_done` en onboarding_state.
+- [ ] T037 [US3] Invocar `InitializeWakeUpAlarmFromLegacyUseCase.executeIfNeeded()` desde `CueApplication.onCreate` (en un coroutine en background — no bloquea startup).
+- [ ] T038 [US3] Verificar que la rutina Matutina sigue funcionando con ButtonTap post-migración. NO requiere cambio de código si feature 003 ya está integrado correctamente.
+- [ ] T039 [P] [US3] [Tests] `InitializeWakeUpAlarmFromLegacyUseCaseTest` JVM: cubrir idempotencia, caso con QR, caso sin QR.
+
+**Checkpoint**: US3 completo. Migración suave para usuarios existentes.
+
+---
+
+## Phase 6: Polish + Manual Validation
+
+- [ ] T040 [P] Crear `docs/runbooks/wake-up-alarm-manual.md` con 8 escenarios del quickstart formalizados.
+- [ ] T041 Completar `docs/decisions/022-wake-up-alarm-two-stage.md` con estado "Aceptada", citas del research, decisiones técnicas.
+- [ ] T042 Run `./gradlew :app:lint :app:testDebugUnitTest` — verde.
+- [ ] T043 Run `./gradlew :app:assembleDebug` + `adb install -r`. Reinstalar APK en POCO F5.
+- [ ] T044 Validación manual completa en POCO F5 siguiendo el runbook T040. Reportar resultados.
+- [ ] T045 [P] Actualizar `CLAUDE.md` con la sección "Despertador" en arquitectura.
+
+---
+
+## Dependencies & Execution Order
+
+- **Phase 1 (Setup)**: T001 + T002 paralelizables.
+- **Phase 2 (Foundational)**: T003-T017. Bloquea US1/US2/US3. Dentro: T003-T008 paralelizables (dominio puro); T009-T013 secuenciales (data layer); T014-T015 (migración); T017 (DI) al final.
+- **Phase 3 (US1)**: T018-T028. Depende de Foundational. T027/T028 paralelizables.
+- **Phase 4 (US2)**: T029-T035. Depende de Foundational. Paralelizable con US1.
+- **Phase 5 (US3)**: T036-T039. Depende de US2 (necesita repo de WakeUp).
+- **Phase 6 (Polish)**: T040-T045. Depende de US1+US2+US3.
+
+## Implementation Strategy
+
+- MVP = Phase 1 + Phase 2 + US1 + US2. Suficiente para validar despertador completo. US3 (migración) es UX nice-to-have.
+- Si tiempo limitado: skipear US3, dejar como "user reconfigura manualmente" + warning en notif.
+- Tests instrumented mínimos (solo T015 migración + T027 repo). Tests Compose instrumented quedan como deuda explícita en tasks.md.
+
+## Notas
+
+- Constitución III: T044 manual es BLOCKER para merge a main.
+- ADR-022 documenta TODO el diseño técnico (no solo "decisiones rotas").
+- Reuso máximo de feature 003: `QrCameraPreview`, `QrRegisterDialog`, canal `routines_cue_ringing`, `DismissMethod.QrScan`, `ValidateQrAttemptUseCase`, FSI infra.
