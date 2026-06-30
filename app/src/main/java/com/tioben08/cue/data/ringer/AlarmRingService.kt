@@ -89,12 +89,31 @@ class AlarmRingService : Service() {
     }
 
     private fun handleRing(intent: Intent) {
-        if (isRunningInternal) return
+        // Feature 004: si viene EXTRA_WAKEUP_STAGE_TWO mientras el service ya
+        // está corriendo (por ej. etapa 1 sigue sonando), debemos resetear y
+        // arrancar etapa 2 — la etapa 2 toma prioridad sobre la 1.
+        val wakeUpStage = intent.getStringExtra(AlarmActions.EXTRA_WAKEUP_STAGE)
+        if (isRunningInternal) {
+            if (wakeUpStage == AlarmActions.WAKEUP_STAGE_TWO) {
+                // Reset: silencia audio/vibración pero NO mata el FGS — vamos
+                // a reusar el FGS con la notif de etapa 2 a continuación.
+                runCatching { alarmRinger.stop() }
+                runCatching { vibrator.cancel() }
+                runCatching { wakeLock?.takeIf { it.isHeld }?.release() }
+                wakeLock = null
+                observerJob?.cancel()
+                observerJob = null
+                isRunningInternal = false
+                cueIsRinging = false
+                // Fall through al flujo normal de abajo para arrancar etapa 2.
+            } else {
+                // Cualquier otro RING entrante con el service corriendo: ignorar.
+                return
+            }
+        }
         isRunningInternal = true
         cueIsRinging = true
 
-        // Feature 004: si viene EXTRA_WAKEUP_STAGE, es despertador (no rutina).
-        val wakeUpStage = intent.getStringExtra(AlarmActions.EXTRA_WAKEUP_STAGE)
         if (wakeUpStage != null) {
             handleWakeUpRing(wakeUpStage)
             return
@@ -134,19 +153,17 @@ class AlarmRingService : Service() {
     }
 
     /**
-     * Feature 004: despertador.
+     * Feature 004: despertador. Ambas etapas son full-screen con audio +
+     * vibración. La diferencia entre ellas es el método de apagado:
      *
-     * StageOne: notif del canal `wake_up_stage_one` con action "Apagar",
-     *   audio (a través del ringer normal). NO abre activity full-screen.
-     *
-     * StageTwo: misma mecánica que el cue de rutina con QR — full audio +
-     *   vibración + FSI vía canal `routines_cue_ringing` + lanza
-     *   RoutineRunActivity en modo "wakeup stage two" para mostrar visor QR.
+     * - StageOne: pantalla con botón "Apagar" simple. Apaga audio + vibración.
+     *   La etapa 2 SIGUE programada en AlarmManager.
+     * - StageTwo: pantalla con visor QR. Solo el QR registrado (o emergencia
+     *   tras 60s) apaga.
      */
     private fun handleWakeUpRing(stage: String) {
-        val isStageOne = stage == AlarmActions.WAKEUP_STAGE_ONE
-
-        // FGS arranca con notif del canal correspondiente.
+        // FGS arranca con notif del canal correspondiente (ambos canales
+        // tienen FSI configurado).
         startForeground(
             RoutineForegroundNotification.NOTIFICATION_ID,
             wakeUpNotificationBuilder.build(this, stage),
@@ -159,24 +176,24 @@ class AlarmRingService : Service() {
         ).apply { acquire(WAKE_LOCK_TIMEOUT_MS) }
 
         alarmRinger.start()
-        if (!isStageOne) {
-            vibrator.vibrate(
-                VibrationEffect.createWaveform(
-                    longArrayOf(800L, 400L),
-                    intArrayOf(255, 0),
-                    0,
-                )
+        vibrator.vibrate(
+            VibrationEffect.createWaveform(
+                longArrayOf(800L, 400L),
+                intArrayOf(255, 0),
+                0,
             )
-        }
+        )
 
-        // StageOne NO lanza activity (notif visible es suficiente).
-        // StageTwo SÍ lanza activity full-screen vía FSI de la notif.
-        if (!isStageOne) {
-            val activityIntent = Intent(this, com.tioben08.cue.presentation.wakeup.WakeUpStageTwoActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK
-            }
-            launchActivity(activityIntent)
+        // Lanza la activity correspondiente a la etapa. El FSI de la notif
+        // también la abre — esto es respaldo BAL opt-in.
+        val activityClass = if (stage == AlarmActions.WAKEUP_STAGE_ONE) {
+            com.tioben08.cue.presentation.wakeup.WakeUpStageOneActivity::class.java
+        } else {
+            com.tioben08.cue.presentation.wakeup.WakeUpStageTwoActivity::class.java
         }
+        launchActivity(Intent(this, activityClass).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        })
     }
 
     private fun startRoutineFlow(routineId: RoutineId) {

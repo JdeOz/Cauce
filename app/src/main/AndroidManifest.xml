@@ -88,6 +88,16 @@
             android:theme="@style/Theme.Cauce.FullScreenRoutine" />
 
         <activity
+            android:name=".presentation.wakeup.WakeUpStageOneActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:theme="@style/Theme.Cauce.FullScreenRoutine" />
+
+        <activity
             android:name=".presentation.wakeup.WakeUpStageTwoActivity"
             android:exported="false"
             android:launchMode="singleTop"

@@ -9,6 +9,7 @@ import com.tioben08.cue.CueApplication
 import com.tioben08.cue.R
 import com.tioben08.cue.core.PendingIntents
 import com.tioben08.cue.data.scheduler.AlarmActions
+import com.tioben08.cue.presentation.wakeup.WakeUpStageOneActivity
 import com.tioben08.cue.presentation.wakeup.WakeUpStageTwoActivity
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -33,31 +34,29 @@ class WakeUpNotification @Inject constructor() {
     }
 
     private fun buildStageOne(context: Context): Notification {
-        val dismissIntent = Intent(context, AlarmRingService::class.java).apply {
-            action = AlarmActions.ACTION_DISMISS
+        // Etapa 1 ahora también es full-screen (con botón "Apagar" gigante en
+        // la activity). La notif sirve solo de FSI + ancla de FGS — sin
+        // action button (la acción va en la activity).
+        val activityIntent = Intent(context, WakeUpStageOneActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
-        val dismissPi = PendingIntent.getService(
-            context,
-            DISMISS_REQUEST_CODE,
-            dismissIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        val activityPi = PendingIntents.activity(
+            context = context,
+            requestCode = STAGE_ONE_TAP_REQUEST_CODE,
+            intent = activityIntent,
+            flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         return NotificationCompat.Builder(context, CueApplication.CHANNEL_WAKE_UP_STAGE_ONE)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentTitle(context.getString(R.string.notif_wake_up_stage_one_title))
             .setContentText(context.getString(R.string.notif_wake_up_stage_one_text))
-            .setStyle(NotificationCompat.BigTextStyle()
-                .bigText(context.getString(R.string.notif_wake_up_stage_one_text)))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .addAction(
-                R.drawable.ic_launcher_foreground,
-                context.getString(R.string.notif_wake_up_stage_one_dismiss_action),
-                dismissPi,
-            )
+            .setContentIntent(activityPi)
+            .setFullScreenIntent(activityPi, true)
             .build()
     }
 
@@ -86,7 +85,7 @@ class WakeUpNotification @Inject constructor() {
     }
 
     private companion object {
-        const val DISMISS_REQUEST_CODE = 9101
+        const val STAGE_ONE_TAP_REQUEST_CODE = 9100
         const val STAGE_TWO_TAP_REQUEST_CODE = 9102
     }
 }
