@@ -14,6 +14,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.tioben08.cue.core.installAntiSkipReLaunch
 import com.tioben08.cue.domain.usecases.ValidateQrAttemptUseCase
 import com.tioben08.cue.theme.CueTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -38,6 +39,10 @@ class RoutineRunActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        // T050 — anti-skip: mientras el FGS de la rutina siga vivo, si el
+        // user cierra la activity (back/home/swipe), se relanza sola.
+        installAntiSkipReLaunch()
 
         // Back → minimizar (no finish).
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {

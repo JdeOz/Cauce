@@ -7,6 +7,7 @@ import android.util.Log
 import androidx.core.content.ContextCompat
 import com.tioben08.cue.data.ringer.AlarmRingService
 import com.tioben08.cue.domain.usecases.ReprogramAllAlarmsUseCase
+import com.tioben08.cue.domain.usecases.ReprogramWakeUpAlarmUseCase
 import com.tioben08.cue.domain.usecases.ResumeRoutineAfterBootUseCase
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
@@ -31,6 +32,7 @@ class BootCompletedReceiver : BroadcastReceiver() {
 
     @Inject lateinit var resumeRoutineAfterBoot: ResumeRoutineAfterBootUseCase
     @Inject lateinit var reprogramAllAlarms: ReprogramAllAlarmsUseCase
+    @Inject lateinit var reprogramWakeUpAlarm: ReprogramWakeUpAlarmUseCase
 
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
@@ -50,6 +52,8 @@ class BootCompletedReceiver : BroadcastReceiver() {
                         }
                         // 2. Reprogramar todas las alarmas activas.
                         reprogramAllAlarms.execute()
+                        // 3. T047 (feature 004): reprogramar el despertador si estaba activo.
+                        reprogramWakeUpAlarm.execute()
                     } catch (t: Throwable) {
                         Log.e(TAG, "Boot recovery falló", t)
                     } finally {

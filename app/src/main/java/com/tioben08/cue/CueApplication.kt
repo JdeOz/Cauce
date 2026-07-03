@@ -8,6 +8,7 @@ import androidx.work.Configuration
 import com.tioben08.cue.domain.execution.ExecutionRepository
 import com.tioben08.cue.domain.usecases.InitializeWakeUpAlarmFromLegacyUseCase
 import com.tioben08.cue.domain.usecases.ReprogramAllAlarmsUseCase
+import com.tioben08.cue.domain.usecases.ReprogramWakeUpAlarmUseCase
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -22,6 +23,7 @@ class CueApplication : Application(), Configuration.Provider {
     @Inject lateinit var executionRepository: ExecutionRepository
     @Inject lateinit var workerFactory: HiltWorkerFactory
     @Inject lateinit var initializeWakeUpAlarmFromLegacy: InitializeWakeUpAlarmFromLegacyUseCase
+    @Inject lateinit var reprogramWakeUpAlarm: ReprogramWakeUpAlarmUseCase
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
@@ -44,6 +46,10 @@ class CueApplication : Application(), Configuration.Provider {
             runCatching { reprogramAllAlarms.execute() }
             // Feature 004: migra QR de Matutina al despertador si aplica (one-shot).
             runCatching { initializeWakeUpAlarmFromLegacy.executeIfNeeded() }
+            // T046: reprograma el despertador contra AlarmManager (idempotente).
+            // Resuelve desincronización DB ↔ AlarmManager tras force-stop u otros
+            // eventos que dejan la DB "activada" pero sin PendingIntents.
+            runCatching { reprogramWakeUpAlarm.execute() }
         }
     }
 

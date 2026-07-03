@@ -32,6 +32,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -83,9 +86,30 @@ class AlarmRingService : Service() {
             AlarmActions.ACTION_RING -> handleRing(intent)
             AlarmActions.ACTION_SILENCE -> handleSilence()
             AlarmActions.ACTION_DISMISS -> handleDismiss()
+            AlarmActions.ACTION_ENSURE_VISIBLE -> handleEnsureVisible()
             else -> handleDismiss()
         }
         return START_NOT_STICKY
+    }
+
+    /**
+     * T050: relanza la activity full-screen del cue actual. Se invoca
+     * desde el `onStop` de la activity cuando el user la cierra sin dismiss
+     * explícito (back/home/swipe). El FGS tiene BAL opt-in vía
+     * `MODE_BACKGROUND_ACTIVITY_START_ALLOWED`.
+     */
+    private fun handleEnsureVisible() {
+        val cue = _currentCue.value ?: return
+        val activityClass = when (cue) {
+            is CueType.Routine -> RoutineRunActivity::class.java
+            CueType.WakeUpStageOne ->
+                com.tioben08.cue.presentation.wakeup.WakeUpStageOneActivity::class.java
+            CueType.WakeUpStageTwo ->
+                com.tioben08.cue.presentation.wakeup.WakeUpStageTwoActivity::class.java
+        }
+        launchActivity(Intent(this, activityClass).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        })
     }
 
     private fun handleRing(intent: Intent) {
@@ -115,12 +139,18 @@ class AlarmRingService : Service() {
         cueIsRinging = true
 
         if (wakeUpStage != null) {
+            _currentCue.value = if (wakeUpStage == AlarmActions.WAKEUP_STAGE_TWO) {
+                CueType.WakeUpStageTwo
+            } else {
+                CueType.WakeUpStageOne
+            }
             handleWakeUpRing(wakeUpStage)
             return
         }
 
         val routineIdValue = intent.getLongExtra(AlarmActions.EXTRA_ROUTINE_ID, -1L)
         val isRoutineFlow = routineIdValue >= 0L
+        _currentCue.value = if (isRoutineFlow) CueType.Routine(routineIdValue) else null
 
         // Arrancamos foreground con una notif inicial mínima — la primera
         // emisión del repo la sustituirá por la versión completa con timer.
@@ -313,6 +343,7 @@ class AlarmRingService : Service() {
 
     private fun releaseResources() {
         isRunningInternal = false
+        _currentCue.value = null
         observerJob?.cancel()
         observerJob = null
         runCatching { alarmRinger.stop() }
@@ -342,6 +373,8 @@ class AlarmRingService : Service() {
             .setCategory(androidx.core.app.NotificationCompat.CATEGORY_ALARM)
             .setPriority(androidx.core.app.NotificationCompat.PRIORITY_HIGH)
             .setOngoing(true)
+            .setAutoCancel(false)
+            .setForegroundServiceBehavior(androidx.core.app.NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setOnlyAlertOnce(true)
             .setSound(null)
             .setVisibility(androidx.core.app.NotificationCompat.VISIBILITY_PUBLIC)
@@ -359,8 +392,33 @@ class AlarmRingService : Service() {
         @Volatile private var isRunningInternal: Boolean = false
         val isRunning: Boolean get() = isRunningInternal
 
+        /**
+         * T048: qué tipo de cue está corriendo AHORA. `null` = idle.
+         *
+         * Se publica desde `handleRing` (setea el tipo antes de arrancar el
+         * FGS) y se limpia en `releaseResources`/`handleSilence`. La UI
+         * (NowScreen banner, T049) lo observa para saber si mostrar
+         * "🚨 Alarma sonando" y qué activity relanzar al tocar.
+         */
+        private val _currentCue = MutableStateFlow<CueType?>(null)
+        val currentCue: StateFlow<CueType?> = _currentCue.asStateFlow()
+
         private const val NOTIF_REQUEST_CODE = 1
         private const val WAKE_LOCK_TAG = "Cauce:RoutineRing"
         private const val WAKE_LOCK_TIMEOUT_MS: Long = 2 * 60 * 60 * 1000L  // 2h matches FR-020 timeout
     }
+}
+
+/**
+ * T048: tipos de cue que puede sostener el AlarmRingService. Publicado en
+ * `AlarmRingService.currentCue` para que la UI (NowScreen banner) sepa qué
+ * activity relanzar cuando el user toca el banner.
+ */
+sealed interface CueType {
+    /** Rutina normal (feature 002). Lleva el id para relanzar RoutineRunActivity con contexto. */
+    data class Routine(val routineIdValue: Long) : CueType
+    /** Etapa 1 del despertador — full-screen con botón "Apagar". */
+    data object WakeUpStageOne : CueType
+    /** Etapa 2 del despertador — full-screen con visor QR. */
+    data object WakeUpStageTwo : CueType
 }

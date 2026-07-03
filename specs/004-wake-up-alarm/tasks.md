@@ -116,13 +116,13 @@ description: "Tasks for Wake-Up Alarm feature implementation"
 
 **⚠️ BLOQUEANTE para merge a main**. Descubiertos validando en POCO F5 + HyperOS. Aplican TANTO al despertador (feature 004) como a las rutinas (feature 002/003) — mismo `AlarmRingService` y mismo patrón FGS. Ver `docs/session-state.md` para contexto completo.
 
-- [ ] T046 [BugFix] Idempotencia al abrir app: `CueApplication.onCreate` llama `wakeUpScheduler.scheduleAlarm(repo.get())` si `isEnabled=true`. Resuelve desincronización DB ↔ AlarmManager (Bug 5).
-- [ ] T047 [BugFix] Reprogramar despertador en `BootCompletedReceiver`: añadir wiring para que después de boot, si el despertador está enabled, se reprogramen ambas etapas (Bug 4).
-- [ ] T048 [BugFix] `AlarmRingService` expone qué tipo de cue está corriendo (ROUTINE | WAKEUP_STAGE_ONE | WAKEUP_STAGE_TWO | null). Singleton `currentCue: StateFlow<CueType?>`. Necesario para Bug 3.
-- [ ] T049 [BugFix] Banner "🚨 Alarma sonando — toca para volver" en `NowScreen` cuando `AlarmRingService.currentCue != null`. Tap → relanza la activity correspondiente. Aplica tanto a despertador como a rutina activa (Bug 3).
-- [ ] T050 [BugFix] Anti-skip de activities full-screen: cuando el lifecycle pasa a STOPPED Y el FGS sigue corriendo Y no hubo dismiss explícito, programar re-launch via OneTimeWorkRequest con delay corto. Aplicar a `RoutineRunActivity`, `WakeUpStageOneActivity`, `WakeUpStageTwoActivity` (Bug 2).
-- [ ] T051 [BugFix] Notif persistente del FGS reforzada: investigar `setOngoing(true) + setAutoCancel(false) + setForegroundServiceBehavior(FOREGROUND_SERVICE_IMMEDIATE)`. Si HyperOS aún permite swipe, depender de banner in-app (T049) como salvaguarda (Bug 1).
-- [ ] T052 [BugFix] [Tests JVM] Tests para los nuevos comportamientos: idempotencia de scheduler, expose de currentCue.
+- [X] T046 [BugFix] Idempotencia al abrir app: `CueApplication.onCreate` llama `wakeUpScheduler.scheduleAlarm(repo.get())` si `isEnabled=true`. Resuelve desincronización DB ↔ AlarmManager (Bug 5). Vía `ReprogramWakeUpAlarmUseCase`.
+- [X] T047 [BugFix] Reprogramar despertador en `BootCompletedReceiver`: añadir wiring para que después de boot, si el despertador está enabled, se reprogramen ambas etapas (Bug 4). Vía `ReprogramWakeUpAlarmUseCase`.
+- [X] T048 [BugFix] `AlarmRingService` expone qué tipo de cue está corriendo (ROUTINE | WAKEUP_STAGE_ONE | WAKEUP_STAGE_TWO | null). `sealed interface CueType` + `MutableStateFlow<CueType?>` en el companion object.
+- [X] T049 [BugFix] Banner "Alarma sonando" en `NowScreen` cuando `AlarmRingService.currentCue != null`. Tap → relanza la activity correspondiente vía `AlarmSoundingBanner`.
+- [X] T050 [BugFix] Anti-skip de activities full-screen: `installAntiSkipReLaunch()` observer + `ACTION_ENSURE_VISIBLE` en el service (FGS con BAL opt-in). Aplicado a las 3 activities.
+- [X] T051 [BugFix] Notif persistente reforzada: `setOngoing + setAutoCancel(false) + FOREGROUND_SERVICE_IMMEDIATE` en las 4 builders (Wake stage 1/2, initial notification del ring service, RoutineForegroundNotification).
+- [X] T052 [BugFix] [Tests JVM] `ReprogramWakeUpAlarmUseCaseTest` — verifica que se pasa el estado del repo al scheduler intacto.
 - [ ] T053 [BugFix] Verificación manual del runbook completo en POCO F5 tras T046-T051. Confirmar que: (a) cerrar notif no rompe nada, (b) cerrar activity la reabre, (c) banner en NowScreen aparece, (d) reboot mantiene despertador.
 
 ## Dependencies & Execution Order

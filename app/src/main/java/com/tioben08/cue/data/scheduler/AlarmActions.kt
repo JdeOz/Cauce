@@ -23,6 +23,15 @@ object AlarmActions {
     const val ACTION_SILENCE = "com.tioben08.cue.action.SILENCE"
 
     /**
+     * T050 (Phase 7): pide al FGS que asegure la activity full-screen sobre
+     * la pantalla. Enviado desde `onStop` de las 3 activities cuando el user
+     * las cierra sin dismiss explícito, y el FGS decide qué activity lanzar
+     * según su `currentCue`. El FGS tiene BAL opt-in — bypaseía BAL_BLOCK
+     * de Android 15+ y HyperOS agresivo.
+     */
+    const val ACTION_ENSURE_VISIBLE = "com.tioben08.cue.action.ENSURE_VISIBLE"
+
+    /**
      * Solo testing/debug: si está presente y vale true, AlarmTriggerReceiver
      * saltea el check de "ventana 15min" y dispara la rutina aunque no sea
      * su hora. Solo se acepta del receiver exported=true de debug builds.

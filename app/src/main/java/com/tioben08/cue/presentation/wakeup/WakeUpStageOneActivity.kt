@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.tioben08.cue.core.installAntiSkipReLaunch
 import com.tioben08.cue.data.ringer.AlarmRingService
 import com.tioben08.cue.data.scheduler.AlarmActions
 import com.tioben08.cue.theme.CueTheme
@@ -45,6 +46,10 @@ class WakeUpStageOneActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        // T050 — anti-skip: si el user minimiza (back/home/swipe) y el FGS
+        // sigue vivo, la activity se relanza automáticamente vía el FGS.
+        installAntiSkipReLaunch()
 
         // Back NO cierra — minimiza. El user tiene que tocar "Apagar".
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {

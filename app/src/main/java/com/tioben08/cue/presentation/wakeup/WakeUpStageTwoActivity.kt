@@ -14,6 +14,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
+import com.tioben08.cue.core.installAntiSkipReLaunch
 import com.tioben08.cue.data.ringer.AlarmRingService
 import com.tioben08.cue.data.scheduler.AlarmActions
 import com.tioben08.cue.domain.usecases.ValidateQrAttemptUseCase
@@ -46,6 +47,10 @@ class WakeUpStageTwoActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        // T050 — anti-skip: si el user minimiza y el FGS sigue vivo, la
+        // activity se relanza automáticamente. Sin salida sin QR (o emergencia).
+        installAntiSkipReLaunch()
 
         // Back → minimizar (no finish). El usuario tiene que escanear o
         // dar emergencia para cerrar de verdad.

@@ -123,6 +123,9 @@ fun NowScreenContent(
             .verticalScroll(rememberScrollState())
             .padding(vertical = 8.dp),
     ) {
+        // T049: banner "Alarma sonando" — aparece solo si el AlarmRingService
+        // está corriendo. Salvaguarda contra notif+activity cerradas.
+        AlarmSoundingBanner()
         // Feature 004: tarjeta del despertador siempre visible arriba.
         com.tioben08.cue.presentation.wakeup.WakeUpAlarmCard()
         Spacer(Modifier.height(12.dp))
