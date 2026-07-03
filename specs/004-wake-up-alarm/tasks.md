@@ -112,6 +112,19 @@ description: "Tasks for Wake-Up Alarm feature implementation"
 
 ---
 
+## Phase 7: Anti-Skip & Persistencia (BUGS descubiertos en validación manual)
+
+**⚠️ BLOQUEANTE para merge a main**. Descubiertos validando en POCO F5 + HyperOS. Aplican TANTO al despertador (feature 004) como a las rutinas (feature 002/003) — mismo `AlarmRingService` y mismo patrón FGS. Ver `docs/session-state.md` para contexto completo.
+
+- [ ] T046 [BugFix] Idempotencia al abrir app: `CueApplication.onCreate` llama `wakeUpScheduler.scheduleAlarm(repo.get())` si `isEnabled=true`. Resuelve desincronización DB ↔ AlarmManager (Bug 5).
+- [ ] T047 [BugFix] Reprogramar despertador en `BootCompletedReceiver`: añadir wiring para que después de boot, si el despertador está enabled, se reprogramen ambas etapas (Bug 4).
+- [ ] T048 [BugFix] `AlarmRingService` expone qué tipo de cue está corriendo (ROUTINE | WAKEUP_STAGE_ONE | WAKEUP_STAGE_TWO | null). Singleton `currentCue: StateFlow<CueType?>`. Necesario para Bug 3.
+- [ ] T049 [BugFix] Banner "🚨 Alarma sonando — toca para volver" en `NowScreen` cuando `AlarmRingService.currentCue != null`. Tap → relanza la activity correspondiente. Aplica tanto a despertador como a rutina activa (Bug 3).
+- [ ] T050 [BugFix] Anti-skip de activities full-screen: cuando el lifecycle pasa a STOPPED Y el FGS sigue corriendo Y no hubo dismiss explícito, programar re-launch via OneTimeWorkRequest con delay corto. Aplicar a `RoutineRunActivity`, `WakeUpStageOneActivity`, `WakeUpStageTwoActivity` (Bug 2).
+- [ ] T051 [BugFix] Notif persistente del FGS reforzada: investigar `setOngoing(true) + setAutoCancel(false) + setForegroundServiceBehavior(FOREGROUND_SERVICE_IMMEDIATE)`. Si HyperOS aún permite swipe, depender de banner in-app (T049) como salvaguarda (Bug 1).
+- [ ] T052 [BugFix] [Tests JVM] Tests para los nuevos comportamientos: idempotencia de scheduler, expose de currentCue.
+- [ ] T053 [BugFix] Verificación manual del runbook completo en POCO F5 tras T046-T051. Confirmar que: (a) cerrar notif no rompe nada, (b) cerrar activity la reabre, (c) banner en NowScreen aparece, (d) reboot mantiene despertador.
+
 ## Dependencies & Execution Order
 
 - **Phase 1 (Setup)**: T001 + T002 paralelizables.
@@ -120,6 +133,7 @@ description: "Tasks for Wake-Up Alarm feature implementation"
 - **Phase 4 (US2)**: T029-T035. Depende de Foundational. Paralelizable con US1.
 - **Phase 5 (US3)**: T036-T039. Depende de US2 (necesita repo de WakeUp).
 - **Phase 6 (Polish)**: T040-T045. Depende de US1+US2+US3.
+- **Phase 7 (Anti-Skip)**: T046-T053. **BLOQUEANTE para merge**. T046 + T047 cualquier orden. T048 antes de T049. T050/T051 independientes pero ambos requieren T046/T047 listos. T052 después de T048-T051. T053 último.
 
 ## Implementation Strategy
 
