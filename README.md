@@ -91,9 +91,13 @@ Todas las capturas son reales, tomadas del dispositivo objetivo (POCO F5 / Hyper
 | ![Routine](docs/screenshots/03-routine-run.png) | ![Stage 1](docs/screenshots/04-stage-one.png) | ![Stage 2](docs/screenshots/05-stage-two-qr.png) |
 | RoutineRunActivity full-screen, progreso segmentado, timer circular por paso. | Alarma suave con botón "Apagar" gigante — sin snooze, sin dismiss trickery. | Preview de cámara para escanear el QR físico. Fallback de emergencia tras 60s. |
 
+<div align="center">
+
 **Notif persistente del foreground service** — se mantiene visible mientras la rutina esté activa:
 
-![Notif](docs/screenshots/10-notif-sticky.png)
+<img src="docs/screenshots/10-notif-sticky.png" alt="Notif persistente" width="300" />
+
+</div>
 
 ---
 
